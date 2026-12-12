@@ -1,12 +1,12 @@
 {
   "assessor": "rules",
-  "generated_at": "2026-12-12T14:05:01+00:00",
-  "skill_version": "0.1.3",
-  "skill_sha256": "743fd495f31c",
-  "measured_with_skill": "0.1.3",
+  "generated_at": "2026-12-12T14:40:34+00:00",
+  "skill_version": "0.1.4",
+  "skill_sha256": "964d6469c776",
+  "measured_with_skill": "0.1.4",
   "user_inputs": {
-    "plates_kg": 40.0,
-    "bar_position": "low"
+    "plates_kg": null,
+    "bar_position": null
   },
   "summary": {
     "headline": "2 reps analysed: 6 meet, 4 don't meet, 10 can't be judged from this video.",
@@ -118,6 +118,7 @@
             "level": "medium",
             "reasons": [
               "The pass/fail number is an app assumption; the document gives no number for this.",
+              "Lower confidence when the load is unknown (light-load nuance, p.8)",
               "Within the plate-tracking error (about 0.2 foot lengths) of the tolerance, so the verdict could flip."
             ]
           }
@@ -257,15 +258,15 @@
           ],
           "source_quote_short": "Your feet are flat on the floor",
           "result": "meets",
-          "frame": 59,
-          "time_s": 1.967,
+          "frame": 24,
+          "time_s": 0.8,
           "measurement": {
             "name": "heel_rise",
-            "value": 0.003,
+            "value": 0.005,
             "unit": "foot_lengths",
             "provenance": "observed",
             "raw_heel_rise": 0.094,
-            "note": "Heel rise from standing, minus any toe-point sink (foot-tilt artefact)."
+            "note": "Heel rise from standing, counted only as far as the ankle also rises (filters foot-tilt artefacts)."
           },
           "threshold": {
             "text": "heel rises less than 0.08 foot lengths",
@@ -273,7 +274,7 @@
             "unit": "foot_lengths",
             "origin": "app_assumption"
           },
-          "explanation": "The heel stayed down (largest rise 0.00 foot lengths).",
+          "explanation": "The heel stayed down (largest rise 0.01 foot lengths).",
           "feedback": null,
           "uncertainty": {
             "level": "low",
@@ -537,6 +538,7 @@
             "level": "medium",
             "reasons": [
               "The pass/fail number is an app assumption; the document gives no number for this.",
+              "Lower confidence when the load is unknown (light-load nuance, p.8)",
               "Within the plate-tracking error (about 0.2 foot lengths) of the tolerance, so the verdict could flip."
             ]
           }
@@ -676,15 +678,15 @@
           ],
           "source_quote_short": "Your feet are flat on the floor",
           "result": "meets",
-          "frame": 182,
-          "time_s": 6.067,
+          "frame": 146,
+          "time_s": 4.867,
           "measurement": {
             "name": "heel_rise",
-            "value": 0.023,
+            "value": 0.015,
             "unit": "foot_lengths",
             "provenance": "observed",
             "raw_heel_rise": 0.101,
-            "note": "Heel rise from standing, minus any toe-point sink (foot-tilt artefact)."
+            "note": "Heel rise from standing, counted only as far as the ankle also rises (filters foot-tilt artefacts)."
           },
           "threshold": {
             "text": "heel rises less than 0.08 foot lengths",
@@ -692,7 +694,7 @@
             "unit": "foot_lengths",
             "origin": "app_assumption"
           },
-          "explanation": "The heel stayed down (largest rise 0.02 foot lengths).",
+          "explanation": "The heel stayed down (largest rise 0.01 foot lengths).",
           "feedback": null,
           "uncertainty": {
             "level": "low",

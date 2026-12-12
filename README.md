@@ -30,6 +30,10 @@ backend/.venv/Scripts/python -m pytest backend/tests -q
 
 ## Build records
 
+- **[Build note](docs/BUILD_NOTE.md)**: architecture, time, costs, trade-offs, evidence summary
+- [Evidence](docs/EVIDENCE.md): common sample + difficult videos, with images
+- [Deploy](docs/DEPLOY.md): Docker and Hugging Face Spaces
+- [Market check](docs/MARKET_CHECK.md): verified competitors and pitch-safe claims
 - [Build plan](docs/PLAN.md)
 - [Time log](docs/TIME_LOG.md): actual time per phase vs budget
 - [AI usage](docs/AI_USAGE.md): my prompts, what was delegated, what was verified, mistakes caught

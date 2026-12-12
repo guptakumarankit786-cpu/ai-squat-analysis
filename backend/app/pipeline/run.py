@@ -15,7 +15,7 @@ from typing import Callable
 import cv2
 import numpy as np
 
-from .bar import BarTracker, build_bar_track
+from .bar import BarTracker, build_bar_track, check_plausible
 from .measure import body_scales, facing_sign, measure_rep, quality
 from .pose import PoseTracker, build_tracks
 from .reps import find_reps
@@ -26,6 +26,7 @@ import os
 # POSE_MODEL=full (faster) or heavy (more accurate). Default decided by the speed/accuracy check.
 MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / f"pose_landmarker_{os.getenv('POSE_MODEL', 'heavy')}.task"
 MAX_DURATION_S = 60
+MAX_PIXELS = 4096 * 4096
 
 Progress = Callable[[str, float], None]
 
@@ -55,6 +56,11 @@ def mark_plate_occlusion(tr: dict, bar_res: dict) -> dict:
     (seen on the common sample), so visibility alone can't be trusted there.
     """
     if bar_res["method"] != "plate_hough":
+        # Plate not located: in a side view it usually covers the shoulder and head, and MediaPipe's
+        # visibility can't be trusted there (D24), so treat those points as estimated (D34).
+        for key in ("shoulder", "ear", "nose", "far_shoulder"):
+            if key in tr:
+                tr[key]["status"] = np.where(tr[key]["status"] == "observed", "estimated", tr[key]["status"])
         return {}
     bx, by, br = bar_res["x"], bar_res["y"], bar_res["r"]
     frac = {}
@@ -71,6 +77,8 @@ def analyse(src: Path, job_dir: Path, skill: dict, progress: Progress = lambda s
     job_dir.mkdir(parents=True, exist_ok=True)
     progress("checking", 0.02)
     info_in = probe(src)
+    if info_in.width * info_in.height > MAX_PIXELS:
+        raise PipelineError("This video's resolution is too high. Please export it at 4K or lower.")
     # WebM / variable-frame-rate files often report 0 frames to OpenCV, so only trust the
     # source duration when it's known; otherwise check after normalising (found in code review).
     if info_in.frames > 0 and info_in.fps > 0 and info_in.duration_s > MAX_DURATION_S + 0.5:
@@ -78,7 +86,7 @@ def analyse(src: Path, job_dir: Path, skill: dict, progress: Progress = lambda s
 
     progress("normalising", 0.05)
     out_video = job_dir / "video.mp4"
-    info = normalise(src, out_video)
+    info = normalise(src, out_video, max_s=MAX_DURATION_S + 1)
     if info.duration_s > MAX_DURATION_S + 0.5:
         raise PipelineError(f"This video is {info.duration_s:.0f} s long. Please trim it to {MAX_DURATION_S} s or less.")
     if info.duration_s < 1.0:
@@ -112,6 +120,7 @@ def analyse(src: Path, job_dir: Path, skill: dict, progress: Progress = lambda s
         raise PipelineError("We couldn't find a person in most of this video. Make sure the whole body is visible and well lit.")
     tr = pose_res["tracks"]
     bar_res = build_bar_track(bar.raw, tr["shoulder"])
+    bar_res = check_plausible(bar_res, tr["shoulder"], body_scales(tr)["torso_px"])
     occluded = mark_plate_occlusion(tr, bar_res)
     scales = body_scales(tr)
     facing = facing_sign(tr)

@@ -95,19 +95,41 @@ class BarTracker:
         self.raw.append(pick)
 
 
+# A barbell on the back sits close to the shoulder horizontally. Measured: 0.08-0.11 torso lengths on
+# good footage; 0.94 on the dark/noisy copy, where the tracker locked onto something else.
+MAX_BAR_SHOULDER_DX_TORSO = 0.4
+
+
+def shoulder_proxy(shoulder_track: dict, frac: float, note: str) -> dict:
+    status = np.where(np.isnan(shoulder_track["x"]), MISSING, PROXY)
+    return {"method": "shoulder_proxy", "detection_fraction": frac,
+            "x": shoulder_track["x"].copy(), "y": shoulder_track["y"].copy(),
+            "r": np.full(len(shoulder_track["x"]), np.nan), "radius_px": None, "status": status, "note": note}
+
+
+def check_plausible(bar_res: dict, shoulder_track: dict, torso_px: float) -> dict:
+    """Reject a plate track that doesn't stay with the lifter's shoulder."""
+    if bar_res["method"] != "plate_hough" or not np.isfinite(torso_px) or torso_px <= 0:
+        return bar_res
+    dx = np.abs(bar_res["x"] - shoulder_track["x"]) / torso_px
+    if not np.isfinite(dx).any():
+        return bar_res
+    med = float(np.nanmedian(dx))
+    if med > MAX_BAR_SHOULDER_DX_TORSO:
+        return shoulder_proxy(shoulder_track, bar_res["detection_fraction"],
+                              f"The circle tracked as the plate stayed {med:.2f} torso lengths from the shoulder "
+                              f"(limit {MAX_BAR_SHOULDER_DX_TORSO}), so it was probably not the plate. Bar position is "
+                              "estimated from the shoulder instead and bar criteria can't be judged.")
+    return bar_res
+
+
 def build_bar_track(raw: list, shoulder_track: dict) -> dict:
     n = len(raw)
     found = np.array([p is not None for p in raw])
     frac = float(found.mean()) if n else 0.0
     if frac < MIN_DETECTION_FRACTION:
-        status = np.where(np.isnan(shoulder_track["x"]), MISSING, PROXY)
-        return {
-            "method": "shoulder_proxy",
-            "detection_fraction": frac,
-            "x": shoulder_track["x"].copy(), "y": shoulder_track["y"].copy(),
-            "radius_px": None, "status": status,
-            "note": f"Plate found in only {frac:.0%} of frames; bar position is estimated from the shoulder landmark.",
-        }
+        return shoulder_proxy(shoulder_track, frac,
+                              f"Plate found in only {frac:.0%} of frames; bar position is estimated from the shoulder landmark.")
     x = np.array([p[0] if p else np.nan for p in raw])
     y = np.array([p[1] if p else np.nan for p in raw])
     r = np.array([p[2] if p else np.nan for p in raw])

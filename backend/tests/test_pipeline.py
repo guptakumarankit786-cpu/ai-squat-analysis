@@ -99,3 +99,18 @@ def test_estimated_input_makes_measurement_estimated():
     m = measure_rep(rep, tr, bar, scales, facing=-1, fps=FPS, skill=load_skill())
     assert m["A1"]["provenance"] == "estimated"
     assert m["D1"]["provenance"] == "observed"
+
+
+def test_f1_real_heel_lift_counts_but_foot_tilt_artefact_does_not():
+    skill = load_skill()
+    # Artefact (seen on the sample and its mirror): heel point rises 20 px, ankle doesn't move.
+    tr, bar, rep, scales = _synthetic_scene()
+    tr["heel"]["y"][25:35] -= 20
+    m = measure_rep(rep, tr, bar, scales, facing=-1, fps=FPS, skill=skill)
+    assert m["F1"]["value"] == 0.0 and m["F1"]["raw_heel_rise"] == 0.2
+    # Real lift: the foot pivots on its ball, so the ankle rises with the heel.
+    tr, bar, rep, scales = _synthetic_scene()
+    tr["heel"]["y"][25:35] -= 15
+    tr["ankle"]["y"][25:35] -= 12
+    m = measure_rep(rep, tr, bar, scales, facing=-1, fps=FPS, skill=skill)
+    assert abs(m["F1"]["value"] - 0.12) < 1e-6  # counted as far as the ankle confirms

@@ -18,7 +18,8 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi import Request
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -32,6 +33,32 @@ ALLOWED_EXT = {".mp4", ".mov", ".webm", ".m4v"}
 CHUNK = 1024 * 1024
 
 app = FastAPI(title="Squat Check API", version="0.3.0")
+
+
+@app.on_event("startup")
+def _startup_sweep() -> None:
+    jobs.sweep()
+
+
+@app.middleware("http")
+async def limit_upload(request: Request, call_next):
+    """Refuse oversized uploads from the header, before the body is read (security review M1).
+
+    Browsers always send Content-Length for FormData uploads, so a missing one is refused too.
+    """
+    if request.method == "POST" and request.url.path == "/api/jobs":
+        cl = request.headers.get("content-length")
+        if cl is None or not cl.isdigit() or int(cl) > MAX_UPLOAD_BYTES + 64 * 1024:
+            mb = MAX_UPLOAD_BYTES // (1024 * 1024)
+            return JSONResponse({"detail": f"This file is over {mb} MB (or its size is unknown). Please trim or compress it."}, status_code=413)
+        try:
+            jobs.check_capacity()
+        except jobs.QueueFull:
+            return JSONResponse({"detail": "The analyser is busy right now. Please try again in a few minutes."}, status_code=503)
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    return response
 
 BarPosition = Literal["low", "high", "unsure"]
 
@@ -72,7 +99,6 @@ def health() -> dict:
     return {
         "status": "ok",
         "assessor": os.getenv("ASSESSOR", "rules"),
-        "claude_key_present": bool(os.getenv("ANTHROPIC_API_KEY")),
         "skill_found": SKILL_DIR.exists(),
     }
 
@@ -87,6 +113,7 @@ async def create_job(
     if ext not in ALLOWED_EXT:
         raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Please upload an MP4, MOV or WebM video.")
     inputs = UserInputs(plates_kg=plates_kg, bar_position=bar_position).model_dump()
+    jobs.sweep()
     job_id, d = jobs.new_job(inputs)
     src = d / f"upload{ext}"  # server-chosen name: the client's filename is never used as a path
     size = 0
@@ -99,11 +126,10 @@ async def create_job(
                                         f"This file is over {MAX_UPLOAD_BYTES // (1024 * 1024)} MB. Please trim or compress it.")
                 out.write(chunk)
     except HTTPException as e:
-        src.unlink(missing_ok=True)
-        jobs._write_status(d, state="failed", error=e.detail)
+        jobs.discard(d)  # no folder left behind for a rejected upload
         raise
     if size == 0:
-        jobs._write_status(d, state="failed", error="Empty file.")
+        jobs.discard(d)
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "The uploaded file is empty.")
     jobs.submit(job_id, src)
     return JobCreated(job_id=job_id)

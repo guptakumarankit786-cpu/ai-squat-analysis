@@ -110,22 +110,24 @@ def measure_rep(rep: dict, tr: dict, bar: dict, scales: dict, facing: int, fps: 
     out["K1"] = _m("knee_minus_toe_horizontal", facing * (kx - tx) / foot, "foot_lengths", _prov(ks, ts), b, fps,
                    inputs={"knee": ks, "toe": ts})
 
-    # F1 heel rise during the rep vs its standing baseline
-    # The floor is fixed, so a toe point that "sinks" below its standing height is the model tilting
-    # the foot, not real movement. That tilt also lifts the heel point (seen on the common sample:
-    # heel up 11 px while toe down 10 px). Subtract any toe sink from the heel rise.
+    # F1 heel rise during the rep vs its standing baseline.
+    # The pose model tilts the foot points as the knee travels forward: on the common sample the heel
+    # point rose 11 px while the toe point sank 10 px into the floor; on the mirrored copy the heel
+    # point rose 20 px. In both, the ankle did NOT rise. A real heel lift pivots the foot on its ball,
+    # which must lift the ankle too, so heel rise only counts as far as the ankle confirms it
+    # (frame by frame: min(heel rise, ankle rise)). This slightly under-reads a real lift.
     heel_y, heel_st = tr["heel"]["y"], tr["heel"]["status"]
-    toe_y, toe_st = tr["toe"]["y"], tr["toe"]["status"]
-    ends = [f for f in (s, e) if np.isfinite(heel_y[f]) and np.isfinite(toe_y[f])]
-    if ends and (np.isfinite(heel_y[seg]) & np.isfinite(toe_y[seg])).any():
-        base_h = float(np.median([heel_y[f] for f in ends])); base_t = float(np.median([toe_y[f] for f in ends]))
+    ank_y, ank_st = tr["ankle"]["y"], tr["ankle"]["status"]
+    ends = [f for f in (s, e) if np.isfinite(heel_y[f]) and np.isfinite(ank_y[f])]
+    if ends and (np.isfinite(heel_y[seg]) & np.isfinite(ank_y[seg])).any():
+        base_h = float(np.median([heel_y[f] for f in ends])); base_a = float(np.median([ank_y[f] for f in ends]))
         raw_rise = base_h - heel_y[seg]
-        corrected = raw_rise - np.maximum(0.0, toe_y[seg] - base_t)
-        k = int(np.nanargmax(corrected)); f_max = s + k
-        prov = _prov(*[str(x) for x in heel_st[seg]], *[str(x) for x in toe_st[seg]])
-        out["F1"] = _m("heel_rise", corrected[k] / foot, "foot_lengths", prov, f_max, fps,
+        confirmed = np.fmin(raw_rise, base_a - ank_y[seg])
+        k = int(np.nanargmax(confirmed)); f_max = s + k
+        prov = _prov(*[str(x) for x in heel_st[seg]], *[str(x) for x in ank_st[seg]])
+        out["F1"] = _m("heel_rise", max(0.0, float(confirmed[k])) / foot, "foot_lengths", prov, f_max, fps,
                        raw_heel_rise=round(float(np.nanmax(raw_rise)) / foot, 3),
-                       note="Heel rise from standing, minus any toe-point sink (foot-tilt artefact).")
+                       note="Heel rise from standing, counted only as far as the ankle also rises (filters foot-tilt artefacts).")
     else:
         out["F1"] = _m("heel_rise", None, "foot_lengths", "missing", b, fps)
 
@@ -180,7 +182,16 @@ def quality(rep: dict, tr: dict, scales: dict, frame_w: int, frame_h: int) -> di
         return float(np.mean(ok & np.isfinite(x)))
     key_pts = ["shoulder", "hip", "knee", "ankle", "heel", "toe"]
     observed = {k: round(float(np.mean(tr[k]["status"][seg] == "observed")), 3) for k in key_pts + ["ear", "nose"]}
+    # Camera level: the foot is flat on the floor when standing, so the heel->toe line at the start
+    # and end of the rep should be horizontal. Measured: about -1 deg on level footage, -12 on a
+    # copy rotated 12 deg.
+    stand = [f for f in list(range(s, min(s + 5, e + 1))) + list(range(max(e - 4, s), e + 1))]
+    hx, hy, tx, ty = (tr[k][c][stand] for k in ("heel", "toe") for c in ("x", "y"))
+    ang = np.degrees(np.arctan2(ty - hy, np.abs(tx - hx)))
+    tilt = float(np.nanmedian(ang)) if np.isfinite(ang).any() else None
     return {
+        "camera_tilt_deg": round(tilt, 1) if tilt is not None else None,
+        "thigh_length_px": round(float(scales["femur_px"]), 1) if np.isfinite(scales["femur_px"]) else None,
         "side_on_hip_gap_torso": round(float(np.nanmedian(hip_gap)), 3),
         "side_on_shoulder_gap_torso": round(float(np.nanmedian(sh_gap)), 3),
         "in_frame_fraction": {k: round(inside(k), 3) for k in ["toe", "heel", "nose"]},

@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
+import time
 import threading
 import traceback
 import uuid
@@ -25,6 +27,12 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = Path(os.getenv("DATA_DIR", ROOT / "data"))
 JOBS_DIR = DATA_DIR / "jobs"
 JOB_ID_RE = re.compile(r"^[0-9a-f]{32}$")
+RETENTION_S = float(os.getenv("JOB_RETENTION_HOURS", "24")) * 3600  # videos are of people: don't keep them
+MAX_QUEUE = int(os.getenv("MAX_QUEUE", "5"))
+
+
+class QueueFull(Exception):
+    pass
 
 _pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="analysis")
 _lock = threading.Lock()
@@ -63,6 +71,31 @@ def read_status(job_id: str) -> dict:
     return st
 
 
+def sweep() -> int:
+    """Delete job folders older than the retention period (security review M2). Returns how many."""
+    if not JOBS_DIR.exists():
+        return 0
+    cutoff, n = time.time() - RETENTION_S, 0
+    for d in JOBS_DIR.iterdir():
+        with _lock:
+            busy = d.name in _active
+        if JOB_ID_RE.match(d.name) and not busy and d.stat().st_mtime < cutoff:
+            shutil.rmtree(d, ignore_errors=True)
+            n += 1
+    return n
+
+
+def check_capacity() -> None:
+    """Refuse new uploads when the queue is full, before the file is saved (security review M3)."""
+    with _lock:
+        if len(_queue) >= MAX_QUEUE:
+            raise QueueFull
+
+
+def discard(d: Path) -> None:
+    shutil.rmtree(d, ignore_errors=True)
+
+
 def new_job(user_inputs: dict) -> tuple[str, Path]:
     job_id = uuid.uuid4().hex
     d = JOBS_DIR / job_id
@@ -97,9 +130,11 @@ def _run(job_id: str, src: Path) -> None:
         run_assessment(d)
         _write_status(d, state="done", stage="done", progress=1.0)
     except PipelineError as e:
+        (d / "video.mp4").unlink(missing_ok=True)
         _write_status(d, state="failed", error=str(e))
     except Exception:  # noqa: BLE001 - never leak a traceback to the user, keep it on disk
         (d / "error.log").write_text(traceback.format_exc(), encoding="utf-8")
+        (d / "video.mp4").unlink(missing_ok=True)
         _write_status(d, state="failed", error="Something went wrong while analysing this video. Please try another clip.")
     finally:
         src.unlink(missing_ok=True)  # keep only the normalised copy

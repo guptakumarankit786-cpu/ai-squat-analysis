@@ -47,7 +47,7 @@ def probe(path: Path) -> VideoInfo:
     return info
 
 
-def normalise(src: Path, dst: Path) -> VideoInfo:
+def normalise(src: Path, dst: Path, max_s: float = 61.0, timeout_s: int = 300) -> VideoInfo:
     """Re-encode to browser-friendly H.264, constant 30 fps, longest side <= 1280, no audio.
 
     ffmpeg applies the phone's rotation metadata by default, so the output is upright.
@@ -58,11 +58,18 @@ def normalise(src: Path, dst: Path) -> VideoInfo:
         f"fps={TARGET_FPS}"
     )
     cmd = [
-        imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-i", str(src),
+        # -protocol_whitelist file: a crafted playlist can't make ffmpeg fetch URLs (security review L1).
+        # -t: a file whose header lies about its length can't make us transcode hours of video (H1).
+        imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-protocol_whitelist", "file",
+        "-i", str(src), "-t", str(max_s),
         "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
         "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", str(dst),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        dst.unlink(missing_ok=True)
+        raise PipelineError("This video took too long to prepare. Please trim it to 60 s or less.")
     if proc.returncode != 0 or not dst.exists():
         raise PipelineError(
             "We couldn't read this video. Try exporting it again as MP4 (H.264).",

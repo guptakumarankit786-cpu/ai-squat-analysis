@@ -116,6 +116,8 @@ def _judge(cid: str, c: dict, m: dict, user: dict) -> tuple[str, str, dict, list
         thr = {"text": f"knee between the toe and {lim} foot lengths ahead of it", "value": [0, lim], "unit": "foot_lengths"}
         if (b := blocked()):
             return "cannot_assess", b, thr, why
+        if _close(v, lim) or (v < 0 and abs(v) <= 0.2 * lim):
+            why.append("Close to the limit.")
         if v < 0:
             return "does_not_meet", f"At the bottom the knee is {abs(v):.2f} foot lengths behind the toe.", thr, why
         if v > lim:
@@ -191,6 +193,15 @@ def _gate(rep: dict, skill: dict) -> str | None:
     if lim is not None and gaps and min(gaps) > lim:
         return (f"The camera isn't side-on for this rep: left and right hips are {min(gaps):.2f} torso lengths apart "
                 f"(limit {lim}). Measurements from an angled view are distorted.")
+    vr = skill["video_requirements"]
+    tilt, max_tilt = q.get("camera_tilt_deg"), vr.get("max_camera_tilt_deg")
+    if tilt is not None and max_tilt is not None and abs(tilt) > max_tilt:
+        return (f"The camera isn't level: the floor line under the foot is tilted {abs(tilt):.0f}° (limit {max_tilt}°). "
+                f"Heights and the bar path are skewed in a tilted video, so nothing can be judged. Hold the phone level.")
+    px, min_px = q.get("thigh_length_px"), vr.get("min_thigh_length_px")
+    if px is not None and min_px is not None and px < min_px:
+        return (f"The lifter is too small in the frame: the thigh is only {px:.0f} px long (needs {min_px}). "
+                f"Film closer or at a higher resolution.")
     return None
 
 

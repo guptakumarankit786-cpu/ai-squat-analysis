@@ -106,3 +106,46 @@ At 19:16 I asked for the available skills to be used to improve the output, and 
 - **Known limits, noted rather than fixed:**
   - There are no component tests (no test runner, and no dependencies were added).
   - The native video controls cover the feet in the overlay while they are visible.
+
+### 5. `security-reviewer`: upload API (2026-12-12 19:37–19:52, background agent; fixes by me 19:52–19:56)
+- **Asked:** review only, for exploitable issues in an anonymous public video upload on a free single-instance host. The agent probed a local server it ran itself, with no external hosts.
+- **Found:** nothing critical; 1 high, 3 medium and 4 low. Fixed and **re-tested against the agent's own attack files**:
+
+| # | Severity | Issue | Fix | Re-test |
+|---|---|---|---|---|
+| H1 | High | A 200 KB WebM whose header claims 10 s but holds 1 h of video passed the length check and tied up the only worker for hours | ffmpeg `-t 61` cap + 300 s timeout + 4096² pixel cap | Same file now fails cleanly in 20 s; its video is deleted |
+| M1 | Medium | The 100 MB limit was enforced only after the whole body had been received | Middleware refuses on `Content-Length` before reading the body | 30 MB to a 2 MB server: 413 with **0 bytes sent** (was 30 MB) |
+| M2 | Medium | Uploaded videos of people were kept forever and rejected uploads left folders | 24 h retention sweep (`JOB_RETENTION_HOURS`); video deleted on failure; no folder for rejected uploads | Only the one accepted job folder was left after the probes |
+| M3 | Medium | Queue unbounded | `MAX_QUEUE=5` checked before the upload is read; 503 "busy" | Unit-checked path |
+| L1 | Low | The bundled ffmpeg (4.2) followed playlist references | `-protocol_whitelist file` | – |
+| L2 | Low | `/api/health` revealed whether an API key is set | Field removed | Checked |
+| L4 | Low | No security headers | `nosniff`, `no-referrer` | Seen in response headers |
+| L3 | Low | Re-check can overwrite inputs if someone has the 128-bit job id | Accepted for the prototype | – |
+
+- **Confirmed fine:** path traversal, command injection, CORS, XSS (no raw HTML anywhere), error leakage and job-id guessing.
+
+### 6. `product-management:competitive-brief`: verifying the phone-chat market scan (2026-12-12 19:37–19:40, background agent)
+- **Asked:** check every competitor, feature and price in `chat-session-notes/MARKET_SCAN.md` against the web, then write `docs/MARKET_CHECK.md` with pitch-safe claims.
+- **What it changed:** the scan's two main differentiators were wrong.
+  - It missed a free browser squat analyser (Roast My Squat).
+  - "Everything in one flow" isn't unique: GymSpotter and WODVision already give per-rep feedback with bar path.
+  - SquatEye *does* cite a standard (the IPF depth rule) and shows a BORDERLINE verdict.
+  - Two apps in the scan were the same product, and human-coaching prices weren't backed by a current official source.
+- **What still holds, and so are the only claims the pitch makes:**
+  - Every finding is linked to a page of the coaching document.
+  - A rule change re-checks every rep instantly.
+  - It is free in the browser.
+- **The "do not say" list:** "only app with depth and bar path", "competitors never show uncertainty", any accuracy comparison, "replaces a coach".
+
+### 7. `devops-engineer`: Docker image for free hosting (2026-12-12 19:37–20:09, background agent)
+- **Asked:** a Dockerfile and deploy notes for Hugging Face Spaces (free CPU, port 7860, non-root user) and for a plain `docker run`, verified by a real analysis inside the container. The agent was told to deploy nothing and create no accounts.
+- **What the skill shaped:**
+  - A multi-stage build: Node builds the frontend, then a slim Python runtime.
+  - A non-root user (uid 1000), with only the data folder writable.
+  - Pose models downloaded at build time, so no large files go into git.
+  - A healthcheck and a strict `.dockerignore` (no `.env`, videos, samples, tests or docs).
+- **Caught by the agent:** its first version changed file ownership across the whole app folder, which stored the 40 MB model files twice. Fixing it took the image from 441 MB to **404 MB**.
+- **Verified inside the container:**
+  - `/api/health` returns 200, the React app is served at `/`, and the healthcheck reports `healthy`.
+  - The common sample came back with 2 reps and a validated report: **157 s with the heavy model, 90 s with the full model** on a 4-thread laptop CPU.
+- **My follow-up:** set the page title (it was still the Vite default "frontend").

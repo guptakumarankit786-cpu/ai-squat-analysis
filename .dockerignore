@@ -1,0 +1,42 @@
+# Keep the build context small and never ship secrets, media, or local state.
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+**/.venv
+**/venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+**/.pytest_cache
+
+# Node / build output (the image builds the frontend itself)
+**/node_modules
+frontend/dist
+
+# Tests, dev tooling, docs, notes
+backend/tests
+backend/scripts
+backend/requirements-dev.txt
+docs
+chat-session-notes
+.claude
+.vscode
+.idea
+
+# Media, sample videos, job data, model weights (downloaded during the build)
+samples
+data
+uploads
+outputs
+**/*.mp4
+**/*.mov
+**/*.webm
+**/*.avi
+**/*.pdf
+backend/models/*.task
+
+# OS cruft
+**/.DS_Store
+**/Thumbs.db
