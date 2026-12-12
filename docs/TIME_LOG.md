@@ -18,10 +18,11 @@ Time box: about 4–6 hours of build time. Times are IST (UTC+5:30) and are reco
 | 11 | 2026-12-12 | 19:22 | 19:30 | 8 | Assessment + API | Rule engine, validator, job API; F1 foot-tilt fix; end-to-end API run on the sample; live rule-change rehearsal (0.5 s). Parallel agents: tests (3 bugs found and fixed, 100/100 pass) and frontend (still running). |
 | 12 | 2026-12-12 | 19:30 | 19:35 | 5 | Frontend | Reviewed the frontend agent's work (built in parallel 19:24–19:38); checked it against the real backend in the browser: live progress, results, overlay, re-check after a live rule edit. One wording fix. |
 | 13 | 2026-12-12 | 19:35 | 20:19 | 44 | Verify, deploy, docs | 3 parallel agents (Docker image verified in a container; security review, 1 high + 3 medium issues fixed and re-tested; market check corrected the pitch). Made 5 difficult videos from the sample: they exposed confident wrong verdicts, so I added 3 footage guards (skill v0.1.4) and a second heel-artefact fix. Wrote EVIDENCE.md and BUILD_NOTE.md. |
+| 14 | 2026-12-12 | 20:19 | 21:40 | 81 | Deploy | AWS: tested the image at the free size (1 GB, 338 MB peak); set up CLI browser sign-in; a read-only check found a paid plan with $0 credits, so stopped before creating anything. Hugging Face: deploy script (50 app files only), sign-in by device code, Space created and uploaded, but the account's free CPU quota is 0. Fallback: Cloudflare quick tunnel to the laptop; sample analysed end to end over the public link (79 s, same 6/4/10 result). |
 
 Block numbers follow the order they were logged; rows are in time order.
 
-**Total so far: 3 h 21 min** (Claude Code 2 h 7 min + Claude chat 1 h 14 min)
+**Total so far: 4 h 42 min** (Claude Code 3 h 28 min + Claude chat 1 h 14 min)
 
 ## Phase budget vs actual
 
@@ -32,5 +33,5 @@ Block numbers follow the order they were logged; rows are in time order.
 | 2 CV pipeline | 1:30 | 0:22 (measurements working, checked by eye and by code review + tests) |
 | 3 Assessment | 0:45 | 0:08 (rules engine, validator, API, 100 tests; agents ran in parallel) |
 | 4 Frontend | 1:00 | 0:05 of my time + the agent built it in parallel during Phase 3 (wall-clock overlap, not double-counted) |
-| 5 Verify, deploy, docs | 0:55 | 0:44 (agents in parallel; difficult videos led to 3 new guards) |
-| **Total** | **5:15** | **3:21** |
+| 5 Verify, deploy, docs | 0:55 | 2:05 (0:44 verify + docs; 1:21 deploy, most of it sign-ins and two hosts that did not work out) |
+| **Total** | **5:15** | **4:42** |

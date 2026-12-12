@@ -33,6 +33,11 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 13 | 19:20 | "Yes, start Phase 3" | Rule engine (applies `criteria.json`), validator, job API; `fastapi-expert` skill loaded first |
 | 14 | 19:24 | "use hive mind or the multiple agent to do it best and fast way!" | Ran 2 background agents in parallel with my API work: frontend (`react-expert`, `design:ux-copy`, `design:accessibility-review`) and rule tests (`test-master`). Each agent owned separate files. Chose agents over the `hive-mind` skill (consensus swarm: more cost than benefit for 3 independent pieces) |
 | 15 | 19:37 | "Yes, start Phase 5" | 3 parallel agents (Docker image `devops-engineer`, `security-reviewer`, market check `competitive-brief`) while I ran the difficult-video evidence and drafted the build note |
+| 16 | 20:22 | "I have a free AWS account" | Measured the Docker image capped at the free instance size (1 GB, 1 CPU): peak 338 MB, 4 min 39 s for the sample. Explained the CPU-credit and public-IP cost risks |
+| 17 | 20:30–20:58 | "AWS (I'll log in)", then help signing in | Installed the AWS CLI and used its browser sign-in (no access keys). A read-only check showed the account is on the **paid plan with $0 credits**, so a server would cost about $0.40/day. Stopped and asked before creating anything |
+| 18 | 20:59 | **Decision:** "Use Hugging Face (free)" | Prepared a deploy script that uploads only the 50 app files (no docs, logs, notes or tests). You signed in with a device code; I created the public Docker Space and uploaded (D35) |
+| 19 | 21:15 | "Email confirmed" | Restarted the Space: still refused ("cpu-basic quota limit", limit 0). Checked no other Space was using the slot |
+| 20 | 21:17 | **Decision:** "Yes, set up tunnel" | Installed `cloudflared`, opened a quick tunnel to the laptop app, ran the sample end to end over the public link (D36) |
 
 ## 2. Delegated to AI
 
@@ -84,6 +89,8 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 17 | **My first heel-rise fix was incomplete.** It subtracted toe sink, which fixed the common sample, but the mirrored copy showed the same artefact in a different form: heel point up 20 px, toe not sinking, ankle not moving. That gave a false "heels rising" (0.18). | Mirror test: flipping a video must not change any verdict | F1 now counts heel rise only as far as the ankle also rises (a real lift pivots the foot on its ball). Both versions now read heels down (≤ 0.04); a regression test covers a real lift and the artefact |
 | 18 | **A cheap denial of service I didn't think of.** A 200 KB file with a faked length header would have tied up the single worker for hours, and oversized uploads were read in full before being refused. | Parallel `security-reviewer` agent, which built the attack files | Fixed and re-tested with the same files (SKILLS_USAGE entry 5) |
 | 19 | **The pitch's market claims were wrong.** The phone-chat scan missed a free browser competitor, and its two main differentiators don't hold. | Parallel `competitive-brief` agent checking every claim on the web | The pitch uses only the 3 verified claims in `docs/MARKET_CHECK.md` |
+| 20 | **I told you the AWS CLI wasn't installed when it was.** I checked only the all-users install folder; winget had put it in the per-user folder. | A file search after the install "failed" | Found it at `%LOCALAPPDATA%\Programs\Amazon\AWSCLIV2`. Lesson: search, don't assume one path |
+| 21 | **Deployed before checking the host's quota.** I uploaded to Hugging Face before checking the new account could run a free CPU Space (limit 0). Nothing was lost, but it cost a round trip with you. | The Space's runtime error after upload | Fallback tunnel; the Space stays uploaded for a retry |
 
 _(More to come during the build. The most important ones will be bad landmark placement, wrong rep counts, or unsupported thresholds slipping into findings.)_
 

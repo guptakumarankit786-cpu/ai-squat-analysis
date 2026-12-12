@@ -92,6 +92,21 @@ Alternative to steps 3-4: keep the GitHub repo as the source and push to the Spa
 (`git remote add space https://huggingface.co/spaces/<user>/<space>` then `git push space main`). In that case the
 repo's own `README.md` must carry the front matter above.
 
+## Public link from your own computer (free tunnel), used for the review
+
+Used because the new Hugging Face account had a free CPU quota of 0 (D36).
+
+1. Start the app (it serves the built frontend and the API on one port):
+   ```powershell
+   backend\.venv\Scripts\python -m uvicorn backend.app.main:app --port 8000
+   ```
+2. Install Cloudflare's tunnel tool once: `winget install Cloudflare.cloudflared`. No account is needed.
+3. Open a quick tunnel and copy the `https://<random>.trycloudflare.com` link it prints:
+   ```powershell
+   & "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --no-autoupdate --url http://127.0.0.1:8000
+   ```
+The link works only while the laptop is awake and both commands are running, and it changes every time the tunnel restarts. Start it shortly before the review and keep the laptop plugged in. The upload size limit and the queue limit (5 jobs) still apply.
+
 ## Free-tier constraints
 
 - **CPU speed**: CPU basic is 2 vCPU and 16 GB RAM, shared and with no GPU. Pose estimation runs on every frame, so it is the slow part.
