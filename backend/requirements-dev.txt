@@ -1,3 +1,4 @@
 -r requirements.txt
 yt-dlp
 pytest
+huggingface_hub>=0.34  # deploy to Hugging Face Spaces (scripts/deploy_space.py)
