@@ -27,6 +27,7 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 7 | 18:40 | "Please resume" (back on the laptop; the chat session ended at 18:40 for time-keeping, see the time log) | Retried the sample download with network allowed, probed the video, smoke-tested the backend, cleaned up dependencies |
 | 8 | 18:49 | Copied the chat outputs into `chat-session-notes/` and asked Claude Code to compare, report, and change nothing until approved | Compared all files, checked all 35 citations against the PDF, found 4 errors and a 7-min time overlap |
 | 9 | 18:52 | "Do needful!" (approved the recommended merge) | Merged the skill (v0.1.1 with fixes) and the logs; added 1 h 14 min |
+| 10 | 18:57 | "Yes, start Phase 2" | Built the CV measurement pipeline; checked it by eye; fixed 3 bugs; compared pose models |
 
 ## 2. Delegated to AI
 
@@ -40,9 +41,17 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 - PDF text extraction: the first tool attempt failed (no PDF renderer installed). Fell back to `pypdf`. Output was cut off at page 30, so pages 30–38 were extracted again to avoid missing the "Important Things You're Going to Do Wrong" checklist (ref p.35).
 - The common-sample link isn't visible in the extracted text ("View squat video on YouTube"). The URL was pulled from the PDF's link annotations: `https://youtube.com/shorts/TRvg083BrXY`.
 - Repo visibility checked through `gh repo view` → `PRIVATE`.
+- **Pipeline on the common sample (heavy model), checked on the overlay images:**
+  - **Reps:** 2 found, bottoms at 2.17 s and 6.33 s, matching the video.
+  - **Pose:** detected in 100% of frames.
+  - **Midfoot line:** halfway between the toe and heel points. ✓
+  - **Hip and knee:** points sit on the joints. At the bottom they are about level (D1 +0.008 / +0.012 thigh lengths), so depth is borderline.
+  - **Bar:** the plate was found in 89% of frames and the bar path follows it. On a zoomed bottom frame the bar marker is about 15–20 px (about 0.2 foot lengths) up and right of the true hub, probably because the body covers part of the plate edge. **This is a known precision limit for B1/B2.**
+  - **Hidden points:** the shoulder, ear and nose are behind the plate in almost every frame, so they're correctly marked *estimated*.
+- **Speed (this laptop, CPU):** the heavy model takes 56 s for the 7.8 s sample (about 7× real time); the full model takes 30 s.
 - **Skill citations:** all 35 page citations in `criteria.json` (criteria, cues, progression rules and the not-assessable list) were checked against the PDF text using reference page = PDF page − 3. All match. Quotes were spot-checked word for word (D1, B1, B2, G1, P1, PG1).
 - Common sample checked visually (frame strip at 7 timestamps). Observations that drive the design:
-  - Static camera, true side view, lifter faces right, full body and feet visible, about 2 reps.
+  - Static camera, true side view, lifter faces **left** (first noted as "right"; corrected after the overlay check, see mistake 11), full body and feet visible, 2 reps.
   - **The plate hides the head, shoulders and arms for most of the lift**, so the shoulder point (needed for back angle) will be *estimated*, not observed.
   - The torso looks fairly upright at the bottom, so this **may be a high-bar squat**. The reference standard is low-bar; the report must say so rather than hide it.
   - The large plate should make bar tracking by circle detection workable.
@@ -58,6 +67,11 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 5 | The chat build log said "3 criteria partial / low confidence"; `criteria.json` has 4 (K1, H1, G1, P1) | Counted `side_view_assessable` values by script | Corrected in the merged decision log (D15) |
 | 6 | The chat build log claimed a "skill-first approach from the start", which doesn't match what happened (plan → scaffold → skill) | Compared the claim with the Claude Code time log and commits | Corrected in the merged inputs (row C3) |
 | 7 | The chat session (17:26–18:47) overlapped the Claude Code block that started at 18:40, so adding both would double-count 7 min | Compared the two timelines | Counted the chat session as 17:26–18:40 (1 h 14 min) |
+| 8 | **Bar tracking locked onto background circles.** The first version picked the Hough circle *closest to the shoulder*, so the bar path wandered over the gym behind the lifter. B1 came out as "bar 1.4 foot lengths behind midfoot" and B2 as a 2.6 foot-length range, both physically implausible. | Numbers looked impossible, so I drew the bar path on the frames: the path wasn't on the plate. A per-frame circle test showed OpenCV's *strongest* candidate was the plate in all 3 sampled frames. | Pick the strongest candidate that fits the previous position and running plate radius. Re-checked by eye: the path now follows the plate. B1 is now about +0.3 to +0.4 foot lengths (bar slightly forward). |
+| 9 | **Occluded points reported as "observed".** MediaPipe gave the shoulder, ear and nose high visibility while the plate covered them, so the back angle (A1) and head pitch (G1) would have been presented as observed facts. | Noticed on the overlay that the "observed" shoulder sat on the plate hub | Any point inside the detected plate disk is now downgraded to *estimated*. On the common sample the shoulder is observed in only 0–5% of rep frames, so A1, H1, G1 and P1 are now honestly *estimated*. |
+| 10 | **Tracking noise counted as reps.** On the feet-cropped test video the pipeline found 5 "reps" (one lasting 0.37 s) instead of 2, each with nonsense values (heel rise 3.8 foot lengths). | Rep count didn't match the video | Reps now need ≥ 0.8 s and ≥ 60% confident hip and knee frames. Rejected candidates are reported with a reason. On the cropped video all 5 are rejected, which will produce "no assessable reps". |
+| 11 | **My own visual note was wrong.** After the first look at the sample I wrote that the lifter faces right; they face left. The code (toe-vs-heel direction) was right. | The overlay images | Corrected in section 3. It's a reminder to verify my own observations as well as the AI's. |
+| 12 | **The skill's depth band (0.05 thigh lengths, set in the chat session) is narrower than the measurement error.** The heavy and full pose models disagree on D1 by 0.12–0.18 thigh lengths on the same frames, which flips rep 1 from "cannot assess" to "does not meet". | Ran both models on the same video and compared | Kept the heavy model as default (more accurate). Recorded the evidence; whether to widen the band is a skill decision (open question D22). |
 
 _(More to come during the build. The most important ones will be bad landmark placement, wrong rep counts, or unsupported thresholds slipping into findings.)_
 

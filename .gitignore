@@ -36,3 +36,6 @@ Thumbs.db
 # Local sample videos and job data
 samples/
 data/
+
+# Model weights (downloaded at setup / Docker build)
+backend/models/*.task

@@ -15,6 +15,17 @@ frontend/   Upload → processing → annotated video → findings UI
 docs/       Build note, AI-usage log, verification evidence
 ```
 
+## Local setup (work in progress)
+
+```bash
+py -3.12 -m venv backend/.venv
+backend/.venv/Scripts/python -m pip install -r backend/requirements-dev.txt
+# pose model weights (free, from Google's MediaPipe model storage; not committed)
+curl -L -o backend/models/pose_landmarker_heavy.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task
+# analyse a video from the command line (writes measurements + evidence images)
+backend/.venv/Scripts/python -m backend.scripts.analyze <video.mp4> data/dev/<name>
+```
+
 ## Build records
 
 - [Build plan](docs/PLAN.md)
