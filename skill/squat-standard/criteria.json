@@ -1,5 +1,5 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "source_document": "Document_for_skill.pdf",
   "page_convention": "reference pages 1-35; reference page = combined assignment PDF page - 3",
   "video_requirements": {
@@ -52,7 +52,7 @@
       "measurement": "At the bottom frame (lowest hip point), vertical position of the hip landmark compared with the knee landmark, normalised by femur length (hip to knee distance).",
       "proxy_caveat": "The pose 'hip' is the hip joint centre, not the hip crease. The pose 'knee' is the joint centre, not the top of the patella. Both offsets are estimates.",
       "decision_logic": "hip below knee by more than the uncertainty band -> meets; hip above knee by more than the band -> does_not_meet; within the band -> cannot_assess",
-      "assumptions": {"uncertainty_band_femur_lengths": 0.05, "origin": "app_assumption"},
+      "assumptions": {"uncertainty_band_femur_lengths": 0.15, "origin": "app_assumption", "basis": "Measured, not from the document: on the common sample the MediaPipe heavy and full pose models disagreed on hip-minus-knee height by 0.12-0.18 femur lengths on the same frames. The band must be at least that wide for a verdict to be defensible. Was 0.05 in v0.1.1."},
       "cue": "Go all the way down; don't stop high. Look down at the floor, shove your knees out and check your stance. Most high squats come from knees not being out.",
       "cue_pages": [21, 22, 33, 35]
     },

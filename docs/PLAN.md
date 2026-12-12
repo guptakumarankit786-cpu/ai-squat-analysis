@@ -68,11 +68,11 @@ Adopted from the Claude chat session (see `chat-session-notes/`, decision D19). 
   - `progression_guidance`: the add-weight verdict (PG1-PG5)
   - `not_assessable_side_view` (9 items) and `common_errors_map` (ref p.35)
 
-### Criteria inventory (from `criteria.json` v0.1.1)
+### Criteria inventory (from `criteria.json` v0.1.2)
 
 | ID | Criterion | Ref pages | Side view | App-assumption threshold |
 |---|---|---|---|---|
-| D1 | Depth: hip crease below the top of the kneecap | 2, 15, 17 | ✅ | uncertainty band 0.05 thigh lengths → inside the band = cannot assess |
+| D1 | Depth: hip crease below the top of the kneecap | 2, 15, 17 | ✅ | uncertainty band 0.15 thigh lengths (widened from 0.05, see D22) → inside the band = cannot assess |
 | B1 | Bar over the middle of the foot | 8, 9, 11, 32 | ✅ | tolerance 0.25 foot lengths (doc gives none); lower certainty if load unknown |
 | B2 | Vertical bar path | 6, 11 | ✅ | horizontal range 0.25 foot lengths; tracking gaps over 20% → cannot assess |
 | A1 | Back angle about 45° at the bottom | 11, 22, 32, 33, 35 | ✅ | ±10° band; high-bar note (ref p.14) |

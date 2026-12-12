@@ -28,6 +28,7 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 8 | 18:49 | Copied the chat outputs into `chat-session-notes/` and asked Claude Code to compare, report, and change nothing until approved | Compared all files, checked all 35 citations against the PDF, found 4 errors and a 7-min time overlap |
 | 9 | 18:52 | "Do needful!" (approved the recommended merge) | Merged the skill (v0.1.1 with fixes) and the logs; added 1 h 14 min |
 | 10 | 18:57 | "Yes, start Phase 2" | Built the CV measurement pipeline; checked it by eye; fixed 3 bugs; compared pose models |
+| 11 | 19:14 | **Decision:** "Widen to 0.15" (D1 depth band), chosen over keeping 0.05 | Skill bumped to v0.1.2 with the measured basis written into `criteria.json`; no code changed (D22) |
 
 ## 2. Delegated to AI
 
@@ -71,7 +72,7 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 9 | **Occluded points reported as "observed".** MediaPipe gave the shoulder, ear and nose high visibility while the plate covered them, so the back angle (A1) and head pitch (G1) would have been presented as observed facts. | Noticed on the overlay that the "observed" shoulder sat on the plate hub | Any point inside the detected plate disk is now downgraded to *estimated*. On the common sample the shoulder is observed in only 0–5% of rep frames, so A1, H1, G1 and P1 are now honestly *estimated*. |
 | 10 | **Tracking noise counted as reps.** On the feet-cropped test video the pipeline found 5 "reps" (one lasting 0.37 s) instead of 2, each with nonsense values (heel rise 3.8 foot lengths). | Rep count didn't match the video | Reps now need ≥ 0.8 s and ≥ 60% confident hip and knee frames. Rejected candidates are reported with a reason. On the cropped video all 5 are rejected, which will produce "no assessable reps". |
 | 11 | **My own visual note was wrong.** After the first look at the sample I wrote that the lifter faces right; they face left. The code (toe-vs-heel direction) was right. | The overlay images | Corrected in section 3. It's a reminder to verify my own observations as well as the AI's. |
-| 12 | **The skill's depth band (0.05 thigh lengths, set in the chat session) is narrower than the measurement error.** The heavy and full pose models disagree on D1 by 0.12–0.18 thigh lengths on the same frames, which flips rep 1 from "cannot assess" to "does not meet". | Ran both models on the same video and compared | Kept the heavy model as default (more accurate). Recorded the evidence; whether to widen the band is a skill decision (open question D22). |
+| 12 | **The skill's depth band (0.05 thigh lengths, set in the chat session) is narrower than the measurement error.** The heavy and full pose models disagree on D1 by 0.12–0.18 thigh lengths on the same frames, which flips rep 1 from "cannot assess" to "does not meet". | Ran both models on the same video and compared | Kept the heavy model as default (more accurate). I decided to widen the band to 0.15 (skill v0.1.2, D22). |
 
 _(More to come during the build. The most important ones will be bad landmark placement, wrong rep counts, or unsupported thresholds slipping into findings.)_
 
