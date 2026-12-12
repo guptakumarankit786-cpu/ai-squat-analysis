@@ -42,6 +42,7 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 22 | 21:50 | "Whats going on ?" | Checked the link and app were up; listed what was left |
 | 23 | 22:00 | A YouTube link to a second lifter's side-view squat | Downloaded, analysed, checked by eye and by measurement (EVIDENCE.md, "Second real lifter") |
 | 24 | 22:03 | "Also continue with 1,3 and 4" | README as the submission page, BUILD_NOTE updates, `docs/PITCH_AND_DEMO.md`, final check |
+| 25 | 22:25 | **Decision:** "Lets do repo public" | Checked the full git history first (no secrets, no videos/PDF/models, commits use the GitHub no-reply email), then made the repo public (D38) |
 
 ## 2. Delegated to AI
 

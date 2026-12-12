@@ -13,7 +13,7 @@ Upload a side-view video of a barbell squat set and get:
 | Item | Where |
 |---|---|
 | App link | above |
-| Repo | this repository (private) |
+| Repo | https://github.com/guptakumarankit786-cpu/ai-squat-analysis (public) |
 | Skill (the coaching document as a reusable, inspectable skill) | [`skill/squat-standard/`](skill/squat-standard/): `SKILL.md` + `criteria.json`, every rule with page numbers |
 | Build note: architecture, time, costs, trade-offs | [docs/BUILD_NOTE.md](docs/BUILD_NOTE.md) |
 | AI usage, with mistakes caught | [docs/AI_USAGE.md](docs/AI_USAGE.md) |
