@@ -8,17 +8,21 @@ Time box: about 4–6 hours of build time. Times are IST (UTC+5:30) and are reco
 | 2 | 2026-12-12 | 16:08 | 16:12 | 4 | Setup | Created a private GitHub repo `ai-squat-analysis` with README and .gitignore (PDF and videos kept out of git). |
 | 3 | 2026-12-12 | 16:12 | 16:16 | 4 | Planning | Wrote `docs/PLAN.md`: architecture, skill format, criteria inventory, CV approach, UI flow, timeline, verification plan, risks. Set up the time, AI-usage and decision logs. |
 | 4 | 2026-12-12 | 16:16 | 16:32 | 16 | Setup | Committed docs. Checked tools (picked Python 3.12 because MediaPipe has no 3.14 wheels). Made the $0-cost decision (D11). Scaffolded the React/Vite/Tailwind frontend (builds) and the FastAPI skeleton. Installed backend packages. |
-| – | 2026-12-12 | 16:32 | 18:40 | – | **Break (not counted)** | Away. The sample download had failed because the sandbox blocked YouTube DNS. |
+| – | 2026-12-12 | 16:32 | 17:26 | – | **Break (not counted)** | Laptop off. The sample download had failed because the sandbox blocked YouTube DNS. |
+| 6 | 2026-12-12 | 17:26 | 18:40 | 74 | Skill + product thinking (**Claude chat, mobile**) | Turned the reference PDF into the skill (`SKILL.md` + `criteria.json` v0.1.0). Market scan, load input, add-weight guidance, onboarding questions, personalised-range idea (roadmap). The chat log says it ended at 18:47; counted only until 18:40 because the Claude Code block below started then (no double counting). Source: `chat-session-notes/BUILD_LOG.md`. |
 | 5 | 2026-12-12 | 18:40 | 18:47 | 7 | Setup | Downloaded the common sample (allowed network for yt-dlp). Probed it (7.8 s, 1080×1920, 30 fps) and looked at a frame strip. Smoke test: backend `/api/health` OK and serves the frontend. Fixed a duplicate OpenCV install. Found that MediaPipe 0.10.35 has no `solutions` API. |
+| 7 | 2026-12-12 | 18:49 | 18:57 | 8 | Skill (merge) | Compared the chat output with the repo and reported gaps, conflicts and merge order. Checked all 35 citations against the PDF. After approval: merged the skill as v0.1.1 (removed an invented number), merged inputs and decisions (corrected 3 errors), updated the plan. |
 
-**Total so far: 37 min**
+Block numbers follow the order they were logged; rows are in time order.
+
+**Total so far: 1 h 59 min** (Claude Code 45 min + Claude chat 1 h 14 min)
 
 ## Phase budget vs actual
 
 | Phase | Budget | Actual |
 |---|---|---|
 | 0 Setup, understanding & planning | 0:20 | 0:37 (over by 17 min: tool and network issues) |
-| 1 Skill | 0:45 | |
+| 1 Skill | 0:45 | 1:22 (chat 1:14, which also covered product and pitch work, + merge 0:08) |
 | 2 CV pipeline | 1:30 | |
 | 3 Assessment | 0:45 | |
 | 4 Frontend | 1:00 | |

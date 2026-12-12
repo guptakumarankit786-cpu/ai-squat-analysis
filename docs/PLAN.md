@@ -11,7 +11,7 @@ Page references below are **reference pages** (combined PDF page − 3).
 1. **Code measures, the agent judges, a validator guards.** Computer vision code produces measurements with confidence labels. The embedded agent applies the skill (rules file) to those measurements. A validator rejects any finding that is malformed or uncited, or that uses a threshold the skill doesn't contain.
 2. **"Cannot assess" is a first-class result.** If the video quality checks fail, a landmark isn't visible enough, the side view is wrong, or the document gives no checkable criterion, the result is *cannot assess*, with the reason.
 3. **Document requirements and app assumptions are kept apart.** Every number is tagged either `source: document` (with page) or `source: assumption` (written down and labelled in the UI). The only numbers the document gives are: hip crease below the top of the kneecap, back angle "about 45°", toes out "about 30°", and gaze 4–5 ft ahead.
-4. **The skill is data.** Editing `skill/squat-standard/rules.yaml` changes the assessment without code changes. A "Re-assess" button re-runs only the assessment on stored measurements, so a rule change shows up in seconds (useful for the live review).
+4. **The skill is data.** Editing `skill/squat-standard/criteria.json` changes the assessment without code changes. A "Re-assess" button re-runs only the assessment on stored measurements, so a rule change shows up in seconds (useful for the live review).
 5. **Observed vs estimated is visible everywhere.** Overlays use solid lines for observed points and dashed lines or hollow markers for estimates and interpolations. Every finding carries a confidence level.
 
 ---
@@ -43,7 +43,7 @@ Browser (React + Vite)
 ### Embedded agent
 - **Cost mode (decision D11):** the default is `ASSESSOR=rules`, a free deterministic engine that reads the same skill and fills findings and feedback from the skill's cues. `ASSESSOR=claude` (needs `ANTHROPIC_API_KEY`) turns on the AI agent described below. Both go through the same validator, and the UI shows which mode produced the report.
 - **Model:** `claude-opus-5-5` with structured output via `client.messages.parse()` and a Pydantic `Findings` schema, adaptive thinking at effort `medium`, and server-side refusal fallbacks enabled.
-- **Input:** `SKILL.md` and `rules.yaml` (the skill), plus `measurements.json` (per-rep evidence with frame numbers, timestamps, values and confidence).
+- **Input:** `SKILL.md` and `criteria.json` (the skill), plus `measurements.json` (per-rep evidence with frame numbers, timestamps, values and confidence).
 - **Output:** per-rep findings and an overall summary.
 - **Validator (code):**
   - the rule id exists in the skill
@@ -59,45 +59,31 @@ Browser (React + Vite)
 
 ## 3. The skill (`skill/squat-standard/`)
 
-- `SKILL.md`: instructions to the agent covering how to use the rules, citation format, when to answer "cannot assess", a ban on adding thresholds, tone of feedback, and that the standard is the **low-bar back squat**.
-- `rules.yaml`: one entry per criterion:
+Adopted from the Claude chat session (see `chat-session-notes/`, decision D19). It replaces the YAML version planned earlier.
 
-```yaml
-- id: DEPTH-01
-  title: Hip crease below top of kneecap at the bottom
-  source: { ref_pages: [2, 15], figures: ["2-1", "2-10"] }
-  standard: "Hips must drop below the level of the top of the patella (full depth)."
-  side_view: assessable          # assessable | partial | not_assessable
-  evidence: [hip_y_bottom, knee_top_y_est, depth_margin_px, depth_confidence]
-  check:                          # deterministic part, if any
-    type: compare
-    expr: "hip_below_knee_top == true"
-    doc_numbers: []               # numbers the document itself states
-  assumptions:
-    - id: A-DEPTH-BAND
-      text: "Measurement uncertainty band: margins within ±X% of thigh length are borderline → cannot assess."
-  cannot_assess_when: [hip_or_knee_low_visibility, not_side_view, bottom_frame_occluded]
-  feedback_cues:                  # wording taken from the document
-    - "Shove your knees out as you go down." (ref p.33)
-    - "Look down at a point on the floor 4–5 ft in front." (ref p.35)
-```
+- `SKILL.md`: rules for the agent. The document is the only source of standards, there are three results, `cannot_assess` beats made-up precision, document rules and app assumptions stay apart, every finding cites evidence, feedback uses the document's own cues, side-view limits are listed once, and the light-load nuance (ref p.8) applies. It also has the per-rep procedure, the summary order, the finding schema and a changelog.
+- `criteria.json`: the machine-readable rules the app loads at analysis time. Its `version` is recorded with every result. It holds:
+  - `criteria`: per criterion an ID, source pages, a short quote, the document's threshold, side-view assessability, the measurement, decision logic, `assumptions` (each with an `origin`) and the cue with pages
+  - `video_requirements`, `confidence_floor`, `user_inputs` (load and optional onboarding questions)
+  - `progression_guidance`: the add-weight verdict (PG1-PG5)
+  - `not_assessable_side_view` (9 items) and `common_errors_map` (ref p.35)
 
-### Criteria inventory
+### Criteria inventory (from `criteria.json` v0.1.1)
 
-| ID | Criterion | Ref pages | Side view | How it's measured |
+| ID | Criterion | Ref pages | Side view | App-assumption threshold |
 |---|---|---|---|---|
-| DEPTH-01 | Hip crease below top of kneecap | 2, 15 | ✅ | Hip point vs estimated top of kneecap at the bottom frame, with an uncertainty band |
-| BAR-01 | Bar over the middle of the foot | 8–11, 32 | ✅ (no tolerance in doc) | Horizontal gap between bar and midfoot over the rep; tolerance is an **assumption** |
-| BARPATH-01 | Bar path close to vertical | 6, 11 | ✅ (no tolerance in doc) | Horizontal drift of the bar during the rep |
-| BACK-01 | Back angle about 45° at the bottom, not vertical | 22, 32–33, 35 | ✅ | Shoulder-to-hip line vs horizontal; "about" → tolerance is an **assumption** |
-| KNEE-01 | Knees slightly in front of the toes at the bottom | 22 | ✅ | Knee x vs toe x |
-| FEET-01 | Feet flat, heels down | 22, 24 | ⚠️ partial | Heel rises during the rep |
-| HIPDRIVE-01 | Drive the hips up, don't lead with the chest | 22–23, 35 | ⚠️ partial | Change in back angle during the first part of the ascent |
-| GAZE-01 | Eyes down, chin down | 23–26 | ⚠️ low confidence | Head-tilt proxy (nose–ear line) |
-| BARPOS-01 | Low bar, just below the scapular spine | 13, 29 | ⚠️ rough | Bar height relative to the shoulder landmark |
-| BACKFLAT-01 | Back held flat | 22, 32 | ❌ in practice | Spine curvature isn't reliable in 2D → cannot assess |
-| STANCE-01, TOES-01, KNEESOUT-01 | Stance width, toes ~30°, knees out | 14, 19–20 | ❌ | Needs a front or top view |
-| GRIP-01, WRIST-01, RACK-01, UNRACK-01, BREATH-01 | Grip, wrists, rack height, unracking, breath | 27–33 | ❌ | Not visible or not in scope |
+| D1 | Depth: hip crease below the top of the kneecap | 2, 15, 17 | ✅ | uncertainty band 0.05 thigh lengths → inside the band = cannot assess |
+| B1 | Bar over the middle of the foot | 8, 9, 11, 32 | ✅ | tolerance 0.25 foot lengths (doc gives none); lower certainty if load unknown |
+| B2 | Vertical bar path | 6, 11 | ✅ | horizontal range 0.25 foot lengths; tracking gaps over 20% → cannot assess |
+| A1 | Back angle about 45° at the bottom | 11, 22, 32, 33, 35 | ✅ | ±10° band; high-bar note (ref p.14) |
+| F1 | Feet flat, heels down | 22, 24 | ✅ | heel rise 0.08 foot lengths |
+| T1 | No pause at the bottom | 16, 32 | ✅ | dwell 0.3 s |
+| K1 | Knees just a little forward of the toes | 22, 17 | ⚠️ partial | 0.3 foot lengths forward |
+| H1 | Hip drive: hips lead, not the chest | 22, 23, 32, 35 | ⚠️ partial | back angle opens > 10° in the first third of the rise |
+| G1 | Eyes down, chin down | 23, 24, 26, 32, 35 | ⚠️ low confidence | can only fail (head up > 15°) or be cannot assess, never pass |
+| P1 | Low bar placement | 13, 29, 30, 35 | ⚠️ low confidence | indicator only; the standard itself is cannot assess |
+
+Not checked from a side view (listed once in the summary): knees out, stance width, toe angle, flat back, grip and wrists, breath, unracking, rack height, programming.
 
 ---
 
@@ -120,7 +106,7 @@ Browser (React + Vite)
 
 ## 5. Frontend (consumer flow)
 
-1. **Upload screen:** drag-and-drop plus filming guide (side-on, camera at hip height, whole body and plates in frame, one lifter). Accepts mp4/mov/webm, ≤ 60 s, ≤ 200 MB. Shows a real upload progress bar.
+1. **Upload screen:** drag-and-drop plus filming guide (side-on, camera at hip height, whole body and plates in frame, one lifter). Accepts mp4/mov/webm, ≤ 60 s, ≤ 100 MB. Shows a real upload progress bar. Two optional, skippable questions per video: plates added (kg) and bar position (low / high / not sure). They change certainty and wording only, never pass/fail.
 2. **Processing screen:** live steps (normalising → finding the lifter → tracking bar → counting reps → assessing). Failures show the reason and what to do.
 3. **Results screen:**
    - **Top:** overall summary (reps found, key issue, overall verdict), plus a badge saying the assessment is based on the reference document.
@@ -137,7 +123,7 @@ Browser (React + Vite)
 | # | Phase | Time | Done when |
 |---|---|---|---|
 | 0 | Setup: download the common sample (yt-dlp), find one difficult video, scaffold backend and frontend | 0:20 | Both videos local; hello-world runs |
-| 1 | Skill: `rules.yaml` + `SKILL.md` with citations and side-view tags | 0:45 | Every criterion has pages, assessability and cues |
+| 1 | Skill: merged from the chat session (`criteria.json` + `SKILL.md`), citations checked against the PDF | 0:45 (mostly done in the chat session) | Every criterion has pages, assessability and cues ✅ |
 | 2 | Computer vision pipeline: normalise, quality gate, pose, reps, measurements, bar tracking | 1:30 | `measurements.json` for the sample; landmarks checked by eye on bottom frames |
 | 3 | Assessment: agent call, schema, validator, fallback, re-assess | 0:45 | Valid findings JSON; rule edit changes output |
 | 4 | Frontend: upload, status, player with overlay, findings, skill page | 1:00 | Full flow on a fresh upload |
@@ -161,7 +147,16 @@ Browser (React + Vite)
 - `docs/EVIDENCE/`: screenshots and JSON outputs for the sample and the difficult video
 - `README.md`: setup steps and environment variable names (`ANTHROPIC_API_KEY`)
 
-## 9. Risks and fallbacks
+## 9. Later scope (only after the core flow works)
+
+In this order:
+1. Add-weight verdict (`progression_guidance`)
+2. One-screen profile questions (experience, 1RM, bar weight)
+3. Read-only "your proportions" card
+
+Personalised range stays roadmap only (`chat-session-notes/FEATURE_IDEA_PERSONAL_RANGE.md`).
+
+## 10. Risks and fallbacks
 
 | Risk | Fallback |
 |---|---|

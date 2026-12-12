@@ -13,10 +13,24 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 4 | 16:14 | "Also track the time, my input and all the other stuff the organization requires to decide whether to invest in me." | Set up this file, `TIME_LOG.md` and `DECISIONS.md` |
 | 5 | 16:18 | "Yes, commit and start" (Phase 0) | Committed docs; checked tools; created a Python 3.12 venv (MediaPipe has no 3.14 wheels) |
 | 6 | 16:20 | "Make this as no-charge as of now; we can tell later." | Default assessment changed to a free skill-driven rule engine with Claude as an opt-in adapter (decision D11) |
-| 7 | 18:40 | "Please resume" | Retried the sample download with network allowed, probed the video, smoke-tested the backend, cleaned up dependencies |
+| C1 | 17:26 | *(Claude chat, mobile)* Laptop went off mid-build. I moved the work to the Claude mobile app instead of stopping, and asked for the output as files Claude Code could pick up. | Kept the build moving when the tools changed |
+| C2 | 17:26 | *(chat)* Asked for a timestamped log of my own inputs plus decision notes for the reviewers | Chat build log (merged here) |
+| C3 | 17:32 | *(chat)* Told the chat session that work had already started in Claude Code. **Corrected during the merge:** the original note said the "skill-first approach was chosen from the start, before the app code". That was inaccurate. By then Claude Code had read the brief, created the repo, written the plan and scaffolded the app; the skill had not been started. | – |
+| C4 | 17:41 | *(chat)* Set the scope: the chat logs only its own session, and its output must not disrupt the code in progress. The handoff is reference-only; Claude Code compares, reports and merges only with my approval. | Protected work in progress |
+| C5 | 17:43 | *(chat)* Asked whether anyone already builds this (market scan) | `chat-session-notes/MARKET_SCAN.md`. Competitor names and prices are still **unverified** |
+| C6 | 17:49 | *(chat)* Proposed a personalised range based on body proportions. Decided: the depth standard stays fixed, proportions are context labelled "app extension", drills come from the document first. Roadmap only. | `chat-session-notes/FEATURE_IDEA_PERSONAL_RANGE.md` |
+| C7 | 17:52 | *(chat)* Real gym context: a standard 20 kg bar plus plates. Decided: ask for bar weight and plates (and optional 1RM). Load changes only the certainty of B1, never its threshold, because the document ties precision to load relative to 1RM. | `criteria.json` → `user_inputs.load` |
+| C8 | 18:00 | *(chat)* Proposed three user levels (beginner, intermediate, experienced). Found the "add weight or not" decision is supported by the document (ref p.19, p.33). Level changes emphasis and wording only. | `criteria.json` → `progression_guidance` |
+| C9 | 18:02 | *(chat)* Asked for an honest rating of my ideas: add-weight 9/10, load input 8/10, personalised range 6/10. Agreed the build order: core flow → load input → add-weight verdict → personalised range only if time remains. | Prioritised by the time box |
+| C10 | 18:07 | *(chat)* Proposed a few clarifying questions up front. Decided: one skippable screen, no login, 3 profile and 2 per-video questions, none of which changes pass/fail. | `criteria.json` → `user_inputs.onboarding_questions` |
+| C11 | 18:10 | *(chat)* Asked what else could be done from mobile and what needs my input | Submission checklist |
+| 7 | 18:40 | "Please resume" (back on the laptop; the chat session ended at 18:40 for time-keeping, see the time log) | Retried the sample download with network allowed, probed the video, smoke-tested the backend, cleaned up dependencies |
+| 8 | 18:49 | Copied the chat outputs into `chat-session-notes/` and asked Claude Code to compare, report, and change nothing until approved | Compared all files, checked all 35 citations against the PDF, found 4 errors and a 7-min time overlap |
+| 9 | 18:52 | "Do needful!" (approved the recommended merge) | Merged the skill (v0.1.1 with fixes) and the logs; added 1 h 14 min |
 
 ## 2. Delegated to AI
 
+- Turning the reference PDF into the agent skill (`SKILL.md` + `criteria.json`), done in a Claude chat session on mobile
 - Extracting and summarising the PDF (brief plus the 35-page reference)
 - Repo scaffolding (git init, GitHub repo creation)
 - Drafting the build plan and criteria inventory
@@ -26,6 +40,7 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 - PDF text extraction: the first tool attempt failed (no PDF renderer installed). Fell back to `pypdf`. Output was cut off at page 30, so pages 30–38 were extracted again to avoid missing the "Important Things You're Going to Do Wrong" checklist (ref p.35).
 - The common-sample link isn't visible in the extracted text ("View squat video on YouTube"). The URL was pulled from the PDF's link annotations: `https://youtube.com/shorts/TRvg083BrXY`.
 - Repo visibility checked through `gh repo view` → `PRIVATE`.
+- **Skill citations:** all 35 page citations in `criteria.json` (criteria, cues, progression rules and the not-assessable list) were checked against the PDF text using reference page = PDF page − 3. All match. Quotes were spot-checked word for word (D1, B1, B2, G1, P1, PG1).
 - Common sample checked visually (frame strip at 7 timestamps). Observations that drive the design:
   - Static camera, true side view, lifter faces right, full body and feet visible, about 2 reps.
   - **The plate hides the head, shoulders and arms for most of the lift**, so the shoulder point (needed for back angle) will be *estimated*, not observed.
@@ -39,6 +54,10 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 1 | PDF read was silently cut off at ~60 KB (stopped mid page 30) | Noticed the output ended mid-sentence on page 30 of 38 | Re-extracted pages 30–38 separately |
 | 2 | Requirements pinned `opencv-python-headless`, but MediaPipe brings its own `opencv-contrib-python`, so two `cv2` packages were installed (4.10 and 5.1) | `pip list` after the install showed both | Removed the extra pin; requirements now rely on MediaPipe's OpenCV |
 | 3 | Risk caught before coding: the usual (and AI-default) `mp.solutions.pose` API doesn't exist in MediaPipe 0.10.35 | Checked `hasattr(mediapipe, "solutions")` → False | Phase 2 will use the Tasks `PoseLandmarker` API with a downloaded `.task` model |
+| 4 | **The chat-generated skill example contained an invented number**: "the hip point may sit about 3-5% higher". It isn't in the document or in `criteria.json`. This is exactly the "unsupported threshold" the brief warns about. | Cross-checked every number in `SKILL.md` against the PDF and `criteria.json` during the merge review | Replaced the number and labelled the example as illustrative (skill v0.1.1) |
+| 5 | The chat build log said "3 criteria partial / low confidence"; `criteria.json` has 4 (K1, H1, G1, P1) | Counted `side_view_assessable` values by script | Corrected in the merged decision log (D15) |
+| 6 | The chat build log claimed a "skill-first approach from the start", which doesn't match what happened (plan → scaffold → skill) | Compared the claim with the Claude Code time log and commits | Corrected in the merged inputs (row C3) |
+| 7 | The chat session (17:26–18:47) overlapped the Claude Code block that started at 18:40, so adding both would double-count 7 min | Compared the two timelines | Counted the chat session as 17:26–18:40 (1 h 14 min) |
 
 _(More to come during the build. The most important ones will be bad landmark placement, wrong rep counts, or unsupported thresholds slipping into findings.)_
 
