@@ -45,3 +45,39 @@ At 19:16 I asked for the available skills to be used to improve the output, and 
 
 - **Praise recorded by the review:** ffmpeg runs without a shell (no injection), provenance flows through every measurement, the CV code holds no thresholds, and errors become user-readable messages.
 - **Result:** common sample measurements unchanged after the fixes (D1 +0.008 / +0.012, B1 +0.41 / +0.31), and B1 max-over-rep now carries provenance.
+
+### 2. `fastapi-expert`: Phase 3 job API (2026-12-12 19:20–19:28)
+- **Asked:** design the job API: upload of up to 100 MB with optional answers, a CPU-heavy background job with progress, status polling, video with range requests, JSON results and a re-assess endpoint, on free single-process hosting with no database.
+- **What I took from the skill:**
+  - Pydantic V2 models for inputs and status (`plates_kg` bounded 0–1000, `bar_position` restricted to low / high / unsure).
+  - The `Annotated` form/file parameters and `response_model`, so `/docs` documents the API.
+  - Specific status codes: 202 accepted, 404 unknown job, 409 not ready, 413 too large, 415 wrong type.
+  - Async, chunked upload streaming, which stops at the size limit instead of reading 100 MB into memory.
+- **What I deliberately did not take:**
+  - Async SQLAlchemy and JWT. There is no database or login by design (D26; free, inspectable files).
+  - "Async for all I/O" does not apply to the analysis: it is CPU-bound, so it runs on one worker thread rather than in the event loop.
+- **Security choices it prompted:**
+  - The client's filename is never used as a path.
+  - Job ids must match 32 hex characters, so a crafted id can't reach outside the jobs folder (tested: `../../etc` → 404).
+  - Errors shown to users never include tracebacks; tracebacks go to `error.log` in the job folder.
+- **Verified:** health, wrong file type (415), bad id (404), a real upload of the common sample to done in about 60 s, a video range request (206), and a validated report.
+
+### 3. `test-master`: rule-engine tests (2026-12-12 19:24–19:31, background agent running in parallel)
+- **Asked:** a background agent was told to use the skill to write `backend/tests/test_rules.py` only. It was told not to fix bugs, and to mark any it found as expected failures instead.
+- **How the skill shaped the suite:**
+  - Boundary values on both sides of every limit.
+  - Error paths: missing or estimated data, an angled camera, zero reps, tampered reports.
+  - Exact assertions, not truthy ones.
+  - Synthetic data only, and a fresh copy of the skill for each test.
+- **The key product property is tested:** editing the skill flips the verdict with no code change.
+  - D1 band 0.15 → 0.005 turns 0.01 from cannot_assess into meets.
+  - B1 tolerance 0.25 → 0.35 turns 0.30 from does_not_meet into meets.
+- **Bugs found in my rule engine** (one test for each, all expected to fail at first):
+
+| # | Severity | Bug | Fix |
+|---|---|---|---|
+| 1 | Medium | The validator **crashed** when a finding's pages were null (as an AI assessor could send), instead of rejecting it, so the guard itself would fail | Null and non-integer pages are now reported as errors |
+| 2 | Low | A bar exactly over midfoot was described as "0.00 foot lengths behind midfoot" | Now "level with" |
+| 3 | Low | B2 gave a verdict even when the bar-path value was marked missing | Now cannot_assess |
+
+- **Result:** 92 new tests. After my fixes the expected-failure markers were removed, so they now guard the fixes. **100/100 tests pass.**

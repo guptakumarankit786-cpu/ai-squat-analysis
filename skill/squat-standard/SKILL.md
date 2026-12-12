@@ -1,7 +1,7 @@
 ---
 name: squat-assessment
 description: Assess a side-view barbell back squat video, one rep at a time, against the supplied reference document ("The Squat", reference pages 1-35). Use whenever the app's agent produces findings, feedback or an overall summary for a squat video.
-version: 0.1.2
+version: 0.1.3
 source_document: Document_for_skill.pdf (reference pages 1-35 = combined assignment PDF pages 4-38)
 ---
 
@@ -77,6 +77,7 @@ Edit `criteria.json` only. Changing a threshold, cue or page, or adding or remov
 change. The app loads the file at analysis time and records `version` with every result.
 
 ## Changelog
+- **0.1.3 (2026-12-12):** the side-on check value (15% of torso length) is now a number the app reads (`video_requirements.side_on_max_gap_torso_lengths`), not only text. Same value.
 - **0.1.2 (2026-12-12):** D1 depth uncertainty band widened from 0.05 to 0.15 femur lengths. Reason: two pose models disagreed by 0.12-0.18 femur lengths on the same frames, so 0.05 was narrower than the measurement error. More borderline reps now return `cannot_assess`.
 - **0.1.1 (2026-12-12, merged into the repo):** the finding-schema example is now labelled illustrative, and its "about 3-5% higher" hip offset is replaced, because that number came from neither the document nor `criteria.json`. All 35 page citations in `criteria.json` were checked against the PDF and match.
 - **0.1.0 (2026-12-12, Claude chat session):** first version, taken from reference pages 1-35.

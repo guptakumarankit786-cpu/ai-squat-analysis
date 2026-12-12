@@ -111,14 +111,21 @@ def measure_rep(rep: dict, tr: dict, bar: dict, scales: dict, facing: int, fps: 
                    inputs={"knee": ks, "toe": ts})
 
     # F1 heel rise during the rep vs its standing baseline
+    # The floor is fixed, so a toe point that "sinks" below its standing height is the model tilting
+    # the foot, not real movement. That tilt also lifts the heel point (seen on the common sample:
+    # heel up 11 px while toe down 10 px). Subtract any toe sink from the heel rise.
     heel_y, heel_st = tr["heel"]["y"], tr["heel"]["status"]
-    base_frames = [f for f in (s, e) if np.isfinite(heel_y[f])]
-    if base_frames and np.isfinite(heel_y[seg]).any():
-        base = float(np.median([heel_y[f] for f in base_frames]))
-        f_min = s + int(np.nanargmin(heel_y[seg]))
-        rise = (base - heel_y[f_min]) / foot
-        prov = _prov(*[str(x) for x in heel_st[seg]])
-        out["F1"] = _m("heel_rise", rise, "foot_lengths", prov, f_min, fps)
+    toe_y, toe_st = tr["toe"]["y"], tr["toe"]["status"]
+    ends = [f for f in (s, e) if np.isfinite(heel_y[f]) and np.isfinite(toe_y[f])]
+    if ends and (np.isfinite(heel_y[seg]) & np.isfinite(toe_y[seg])).any():
+        base_h = float(np.median([heel_y[f] for f in ends])); base_t = float(np.median([toe_y[f] for f in ends]))
+        raw_rise = base_h - heel_y[seg]
+        corrected = raw_rise - np.maximum(0.0, toe_y[seg] - base_t)
+        k = int(np.nanargmax(corrected)); f_max = s + k
+        prov = _prov(*[str(x) for x in heel_st[seg]], *[str(x) for x in toe_st[seg]])
+        out["F1"] = _m("heel_rise", corrected[k] / foot, "foot_lengths", prov, f_max, fps,
+                       raw_heel_rise=round(float(np.nanmax(raw_rise)) / foot, 3),
+                       note="Heel rise from standing, minus any toe-point sink (foot-tilt artefact).")
     else:
         out["F1"] = _m("heel_rise", None, "foot_lengths", "missing", b, fps)
 

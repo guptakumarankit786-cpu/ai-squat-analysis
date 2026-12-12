@@ -133,7 +133,7 @@ def analyse(src: Path, job_dir: Path, skill: dict, progress: Progress = lambda s
                   "source": {"width": info_in.width, "height": info_in.height, "fps": info_in.fps}},
         "pose": {"model": MODEL_PATH.name, "side": pose_res["side"], "side_visibility": pose_res["side_visibility"],
                  "detected_fraction": pose_res["detected_fraction"], "confidence_floor": floor},
-        "facing": "right" if facing > 0 else "left",
+        "facing": {1: "right", -1: "left"}.get(facing, "unknown"),
         "scales_px": scales,
         "bar": {k: bar_res[k] for k in ("method", "detection_fraction", "radius_px", "note")},
         "occluded_by_plate_fraction": occluded,
