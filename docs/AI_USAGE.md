@@ -38,6 +38,10 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 18 | 20:59 | **Decision:** "Use Hugging Face (free)" | Prepared a deploy script that uploads only the 50 app files (no docs, logs, notes or tests). You signed in with a device code; I created the public Docker Space and uploaded (D35) |
 | 19 | 21:15 | "Email confirmed" | Restarted the Space: still refused ("cpu-basic quota limit", limit 0). Checked no other Space was using the slot |
 | 20 | 21:17 | **Decision:** "Yes, set up tunnel" | Installed `cloudflared`, opened a quick tunnel to the laptop app, ran the sample end to end over the public link (D36) |
+| 21 | 21:45 | "How much time this is going to take ?" | Gave time per analysis (about 1–1.5 min per short clip) and the remaining work (45–60 min) |
+| 22 | 21:50 | "Whats going on ?" | Checked the link and app were up; listed what was left |
+| 23 | 22:00 | A YouTube link to a second lifter's side-view squat | Downloaded, analysed, checked by eye and by measurement (EVIDENCE.md, "Second real lifter") |
+| 24 | 22:03 | "Also continue with 1,3 and 4" | README as the submission page, BUILD_NOTE updates, `docs/PITCH_AND_DEMO.md`, final check |
 
 ## 2. Delegated to AI
 
@@ -91,6 +95,8 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 19 | **The pitch's market claims were wrong.** The phone-chat scan missed a free browser competitor, and its two main differentiators don't hold. | Parallel `competitive-brief` agent checking every claim on the web | The pitch uses only the 3 verified claims in `docs/MARKET_CHECK.md` |
 | 20 | **I told you the AWS CLI wasn't installed when it was.** I checked only the all-users install folder; winget had put it in the per-user folder. | A file search after the install "failed" | Found it at `%LOCALAPPDATA%\Programs\Amazon\AWSCLIV2`. Lesson: search, don't assume one path |
 | 21 | **Deployed before checking the host's quota.** I uploaded to Hugging Face before checking the new account could run a free CPU Space (limit 0). Nothing was lost, but it cost a round trip with you. | The Space's runtime error after upload | Fallback tunnel; the Space stays uploaded for a retry |
+| 22 | **My first diagnosis of the second lifter was incomplete.** I said the foot points were misplaced; the overlay image showed the pose knee was also about 65 px off, still marked confident. | Drawing the overlay at the bottom of a rep instead of reasoning from numbers | EVIDENCE.md states the knee problem and that no guard checks the knee directly |
+| 23 | **An unverified claim in the demo script.** I wrote that a broken rules file is reported by the validator on the results page. It isn't: a JSON typo makes the re-check fail with an error and the old results stay. | Reading `skill.py`, the reassess endpoint and the UI's error path before committing | Corrected the script to what the code does |
 
 _(More to come during the build. The most important ones will be bad landmark placement, wrong rep counts, or unsupported thresholds slipping into findings.)_
 

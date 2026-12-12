@@ -14,6 +14,7 @@ The difficult videos are made from the common sample, each changing **one thing*
 | 240p, heavily compressed | Low resolution / far camera | 3 | 0 / 0 / 30 | ✅ after the fix: "lifter too small in the frame (thigh 29 px, needs 60)". Rep count is wrong (3 vs 2), but nothing is judged |
 | Rotated 12° | Camera not level | 2 | 0 / 0 / 20 | ✅ after the fix: "camera isn't level (11°, limit 5°)" |
 | Bottom 20% cropped (feet out of frame) | Missing body parts | 0 | – | ✅ "No assessable reps", with the 5 candidates set aside and their reasons |
+| **Second real lifter** (43 s, 640×480, YouTube "Proper Squat Technique – Side View") | Different person, gym, camera, squat style; rack uprights in front, walk-out, busy background | 9 (8 real + the unrack) | 0 / 0 / 90 | ✅ safe, ⚠️ for a reason the app misstated. Details below |
 
 | Common | Mirrored | Dark + noisy | 240p | Tilted 12° | Feet cropped |
 |---|---|---|---|---|---|
@@ -36,6 +37,22 @@ The difficult videos are made from the common sample, each changing **one thing*
 
 Progression: **hold this weight**. The bar drifted off midfoot, and the document asks for more precision as the load goes up (p.11).
 
+## Second real lifter (not made from the sample)
+
+Source: https://youtube.com/watch?v=IlCIfSZra74 (43 s, 640×480, faces right; the video file is not in git). Analysed in 176 s on the laptop.
+
+![](evidence/hard_second_lifter.jpg)
+
+What I checked, by eye and by measurement:
+- **Reps.** By eye there are 8 squats (bottoms at about 13, 17, 21, 24, 28, 31, 35 and 38 s), then a re-rack. The app found 9: its rep 1 (0.5–4.7 s) is the **unrack**, the dip under the bar to lift it off. That false rep was blocked by the side-on guard (hips 0.19 torso lengths apart while turning), so it produced no verdict.
+- **Every rep was blocked by the camera-level guard** (standing foot line 6–8°, limit 5°). But the camera *is* level: rack uprights and floor lines in the frame measure 0.0°. The guard uses the heel-to-toe line, and at this resolution (foot ≈ 48 px) the toe point lands short of the real toe.
+- **Blocking was still the right call.** I re-ran the rules in memory with the tilt limit raised to 10° (skill file unchanged). The app would then give 7 meet / 27 don't meet. Some of those "don't meet"s are wrong. In the image above the pose **knee is about 65 px from the real knee**, still marked confident (green). That produced "knee 0.66 foot lengths behind the toe" when the knee is over the toe. Other calls are fair: "back 70°, too upright" is right by the document's low-bar standard (about 45°), because this lifter does a high-bar squat.
+- **Fix made:** the guard's message no longer says the camera is tilted for certain. It now says the camera isn't level *or* the foot points couldn't be placed reliably, and suggests filming closer or in higher resolution (`backend/app/assess/rules.py`).
+
+What this shows:
+- The guards stop wrong verdicts on unfamiliar footage, but here by luck of the measure: no guard looks at the knee directly. A confident-but-wrong knee point on a larger video would pass.
+- **Not fixed (next steps):** reject reps that start before the lifter walks out (unrack and re-rack dips); check camera level from scene lines rather than the shoe; add a check that the knee stays between hip and ankle in a plausible place.
+
 ## What the difficult videos changed in the app
 
 Before the guards, three of the five difficult videos produced **confident wrong verdicts**:
@@ -57,7 +74,7 @@ The mirrored copy also exposed a second form of the heel artefact. Each guard is
 
 ## Limits of this evidence
 
-- One real lifter, one camera and one gym. The variants test robustness to footage problems, not accuracy across people, bodies or loads.
+- Two real lifters, two cameras. The variants test robustness to footage problems; the second lifter is a first look at another person and camera, not an accuracy measure across people, bodies or loads.
 - "Right answer" for the common sample means my visual check of the bottom frames, not a coach's labels. The next step is 20+ reps labelled by a coach.
 - The guard limits were set on these same videos. They need checking on new footage.
 - Processing speed: 46–100 s per 8 s clip on a 4-thread laptop CPU (heavy model, other jobs running); 157 s inside Docker; 90 s with the `full` model ([DEPLOY.md](DEPLOY.md)).

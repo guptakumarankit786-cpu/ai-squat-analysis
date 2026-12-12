@@ -19,10 +19,11 @@ Time box: about 4–6 hours of build time. Times are IST (UTC+5:30) and are reco
 | 12 | 2026-12-12 | 19:30 | 19:35 | 5 | Frontend | Reviewed the frontend agent's work (built in parallel 19:24–19:38); checked it against the real backend in the browser: live progress, results, overlay, re-check after a live rule edit. One wording fix. |
 | 13 | 2026-12-12 | 19:35 | 20:19 | 44 | Verify, deploy, docs | 3 parallel agents (Docker image verified in a container; security review, 1 high + 3 medium issues fixed and re-tested; market check corrected the pitch). Made 5 difficult videos from the sample: they exposed confident wrong verdicts, so I added 3 footage guards (skill v0.1.4) and a second heel-artefact fix. Wrote EVIDENCE.md and BUILD_NOTE.md. |
 | 14 | 2026-12-12 | 20:19 | 21:40 | 81 | Deploy | AWS: tested the image at the free size (1 GB, 338 MB peak); set up CLI browser sign-in; a read-only check found a paid plan with $0 credits, so stopped before creating anything. Hugging Face: deploy script (50 app files only), sign-in by device code, Space created and uploaded, but the account's free CPU quota is 0. Fallback: Cloudflare quick tunnel to the laptop; sample analysed end to end over the public link (79 s, same 6/4/10 result). |
+| 15 | 2026-12-12 | 21:40 | 22:16 | 36 | Evidence, submission docs | Second real lifter (your YouTube link): 8 squats + unrack; every rep blocked by the camera-level guard on a level camera; proved by overlay that the pose knee was 65 px off, so blocking was right. Reworded the guard message. README rewritten as the submission page with the live link; BUILD_NOTE updated; pitch and demo script written; links and deliverables checked. |
 
 Block numbers follow the order they were logged; rows are in time order.
 
-**Total so far: 4 h 42 min** (Claude Code 3 h 28 min + Claude chat 1 h 14 min)
+**Total so far: 5 h 18 min** (Claude Code 4 h 4 min + Claude chat 1 h 14 min)
 
 ## Phase budget vs actual
 
@@ -33,5 +34,5 @@ Block numbers follow the order they were logged; rows are in time order.
 | 2 CV pipeline | 1:30 | 0:22 (measurements working, checked by eye and by code review + tests) |
 | 3 Assessment | 0:45 | 0:08 (rules engine, validator, API, 100 tests; agents ran in parallel) |
 | 4 Frontend | 1:00 | 0:05 of my time + the agent built it in parallel during Phase 3 (wall-clock overlap, not double-counted) |
-| 5 Verify, deploy, docs | 0:55 | 2:05 (0:44 verify + docs; 1:21 deploy, most of it sign-ins and two hosts that did not work out) |
-| **Total** | **5:15** | **4:42** |
+| 5 Verify, deploy, docs | 0:55 | 2:41 (0:44 verify + docs; 1:21 deploy, most of it sign-ins and two hosts that did not work out; 0:36 second lifter + submission docs) |
+| **Total** | **5:15** | **5:18** |

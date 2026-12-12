@@ -196,8 +196,11 @@ def _gate(rep: dict, skill: dict) -> str | None:
     vr = skill["video_requirements"]
     tilt, max_tilt = q.get("camera_tilt_deg"), vr.get("max_camera_tilt_deg")
     if tilt is not None and max_tilt is not None and abs(tilt) > max_tilt:
-        return (f"The camera isn't level: the floor line under the foot is tilted {abs(tilt):.0f}° (limit {max_tilt}°). "
-                f"Heights and the bar path are skewed in a tilted video, so nothing can be judged. Hold the phone level.")
+        # Heel->toe stands in for the floor line, so this also fires when the foot points are misplaced
+        # (small or blurry feet): seen on a level 640x480 video where the knee/toe reading was also wrong.
+        return (f"The foot looks tilted {abs(tilt):.0f}° when standing (limit {max_tilt}°): either the camera isn't level "
+                f"or the foot points couldn't be placed reliably. Either way heights and positions would be skewed, "
+                f"so nothing can be judged. Hold the phone level and film closer or in higher resolution.")
     px, min_px = q.get("thigh_length_px"), vr.get("min_thigh_length_px")
     if px is not None and min_px is not None and px < min_px:
         return (f"The lifter is too small in the frame: the thigh is only {px:.0f} px long (needs {min_px}). "

@@ -1,41 +1,55 @@
-# AI Squat Analysis
+# Squat Check: per-rep barbell squat feedback
 
-Upload a side-view video of barbell squats and get an annotated replay (joints, bar path, reps) plus per-rep feedback graded against a reference coaching document.
+Upload a side-view video of a barbell squat set and get:
+- an annotated replay: joints, bar path and midfoot drawn on the video, with reps marked
+- per-rep findings checked against a 35-page coaching document, each one citing its pages
+- a plain "can't be judged from this video" wherever the footage can't show something, instead of a guess
 
-## Status
+**Live app:** https://egg-matters-tenant-compatibility.trycloudflare.com
+(a free tunnel to the app running on my laptop; see [Deploy](docs/DEPLOY.md). If the link has changed, I'll send the current one.)
 
-Work in progress — hiring assignment (time box ~4–6 hours).
+## Submission
 
-## Planned structure
+| Item | Where |
+|---|---|
+| App link | above |
+| Repo | this repository (private) |
+| Skill (the coaching document as a reusable, inspectable skill) | [`skill/squat-standard/`](skill/squat-standard/): `SKILL.md` + `criteria.json`, every rule with page numbers |
+| Build note: architecture, time, costs, trade-offs | [docs/BUILD_NOTE.md](docs/BUILD_NOTE.md) |
+| AI usage, with mistakes caught | [docs/AI_USAGE.md](docs/AI_USAGE.md) |
+| Evidence: common sample + difficult videos (incl. a second real lifter) | [docs/EVIDENCE.md](docs/EVIDENCE.md) |
+| Pitch and demo script | [docs/PITCH_AND_DEMO.md](docs/PITCH_AND_DEMO.md) |
+
+## Structure
 
 ```
-skill/      Document-derived agent skill (rules with source-page citations)
-backend/    Video processing: pose + bar tracking, rep detection, measurements, assessment
-frontend/   Upload → processing → annotated video → findings UI
-docs/       Build note, AI-usage log, verification evidence
+skill/      The coaching document as a skill: rules, thresholds, page citations, cues
+backend/    FastAPI app: video → pose + bar tracking → reps → measurements → rule engine → validator
+frontend/   React app: upload → progress → annotated video + per-rep findings; Rules tab shows the skill
+docs/       Build note, evidence, AI usage, decisions, time log, deploy
 ```
 
-## Local setup (work in progress)
+## Run it locally
 
 ```bash
 py -3.12 -m venv backend/.venv
 backend/.venv/Scripts/python -m pip install -r backend/requirements-dev.txt
 # pose model weights (free, from Google's MediaPipe model storage; not committed)
 curl -L -o backend/models/pose_landmarker_heavy.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task
-# analyse a video from the command line (writes measurements + evidence images)
-backend/.venv/Scripts/python -m backend.scripts.analyze <video.mp4> data/dev/<name>
-# unit tests
+cd frontend && npm ci && npm run build && cd ..
+# app (UI + API) on http://localhost:8000
+backend/.venv/Scripts/python -m uvicorn backend.app.main:app --port 8000
+# unit tests (101)
 backend/.venv/Scripts/python -m pytest backend/tests -q
 ```
+Or with Docker: see [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Build records
 
-- **[Build note](docs/BUILD_NOTE.md)**: architecture, time, costs, trade-offs, evidence summary
 - [Evidence](docs/EVIDENCE.md): common sample + difficult videos, with images
-- [Deploy](docs/DEPLOY.md): Docker and Hugging Face Spaces
+- [Deploy](docs/DEPLOY.md): Docker, the free tunnel, Hugging Face Spaces
 - [Market check](docs/MARKET_CHECK.md): verified competitors and pitch-safe claims
 - [Build plan](docs/PLAN.md)
 - [Time log](docs/TIME_LOG.md): actual time per phase vs budget
-- [AI usage](docs/AI_USAGE.md): my prompts, what was delegated, what was verified, mistakes caught
 - [Decision log](docs/DECISIONS.md): key choices and why
 - [Skills usage](docs/SKILLS_USAGE.md): which Claude Code skills were used, what they found, what changed

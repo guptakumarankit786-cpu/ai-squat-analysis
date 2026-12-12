@@ -5,6 +5,8 @@ A consumer web app. Upload a side-view barbell squat video and get per-rep feedb
 - **Findings:** each rep is checked against a 35-page coaching document. Every finding cites the document's pages.
 - **Honesty:** when the video can't show something, the app says "can't be judged" rather than guessing.
 
+**Live app:** https://egg-matters-tenant-compatibility.trycloudflare.com (free tunnel to my laptop, D36).
+
 Supporting records:
 - [Time log](TIME_LOG.md)
 - [AI usage and mistakes caught](AI_USAGE.md)
@@ -44,8 +46,9 @@ video ──► ffmpeg normalise (≤1280 px, 30 fps, H.264)
 
 ## 2. Time
 
-**Total logged: see [TIME_LOG.md](TIME_LOG.md)** (3 h 21 min of the 4–6 h box).
+**Total logged: see [TIME_LOG.md](TIME_LOG.md)** (about 5 h of the 4–6 h box).
 - Two blocks were Claude chat on a phone while the laptop was off: the skill draft and product thinking.
+- Deploying took 81 min, mostly sign-ins and two hosts that did not work out: AWS would have cost money (paid plan, $0 credits), and the new Hugging Face account had a free CPU quota of 0 (D35, D36).
 - In Phases 3–5, background agents ran in parallel with my own work. Their wall-clock time overlaps mine and is not double-counted.
 
 ## 3. Costs
@@ -79,6 +82,7 @@ D11 records the $0 choice: the free rule engine reads the same skill file an AI 
   - Can't be judged: depth is borderline, and the shoulder and face are behind the plate.
 - **Mirrored copy:** 20 of 20 verdicts identical.
 - **Dark, 240p, tilted and feet-cropped copies:** after the guards, no confident wrong verdict. Each says why it can't judge. One remaining knee verdict on the dark copy is flagged as close to the limit.
+- **Second real lifter** (different person, gym, 640×480, high-bar style): 8 squats, plus the unrack counted as a false rep (blocked). Every rep blocked by the camera-level guard, which misread the shoe on a level camera. With that guard relaxed, the pose put the knee about 65 px off while still marked confident, so some verdicts would have been wrong. Blocking was right, but by luck of the measure: the honest finding is that no guard checks the knee directly.
 
 Full tables and images: [EVIDENCE.md](EVIDENCE.md).
 
@@ -86,7 +90,7 @@ Full tables and images: [EVIDENCE.md](EVIDENCE.md).
 
 - **Main tools:** Claude Code (Opus 5.5) for the build, plus a Claude chat session on a phone for the skill draft.
 - **Parallel agents** wrote the frontend and the 92 rule tests, and did the Docker image, the security review and the market check. Each owned separate files, and I verified their output myself against the real backend.
-- **19 mistakes caught** are logged with how each was found ([AI_USAGE.md](AI_USAGE.md)). The ones that would have reached users:
+- **23 mistakes caught** are logged with how each was found ([AI_USAGE.md](AI_USAGE.md)). The ones that would have reached users:
   - A false "heels rising" on the sample, in two different forms (found by checking raw points, then by the mirror test).
   - Confident wrong verdicts on bad footage (found by the difficult videos).
   - A validator that would crash on a bad AI report (found by the test agent).
@@ -104,7 +108,7 @@ Full tables and images: [EVIDENCE.md](EVIDENCE.md).
 ## 8. What is not done / next
 
 - **Claude assessor adapter:** designed (D8) but not built, keeping running cost at $0 (D11). The skill and the validator are ready for it.
-- **A different real lifter:** the difficult videos are made from the common sample. A second real lifter and camera is still needed. Then 20+ reps labelled by a coach, to tune the app-assumption thresholds.
-- **Hosting:** the Docker image is verified locally. Putting it on Hugging Face Spaces needs the account owner to create the Space ([DEPLOY.md](DEPLOY.md)).
+- **More real lifters:** one second lifter so far ([EVIDENCE.md](EVIDENCE.md)). Next: 20+ reps labelled by a coach to tune the app-assumption thresholds, a plausibility check on the knee point, unrack/re-rack rejection, and camera level from scene lines instead of the shoe.
+- **Permanent hosting:** the Docker image is verified and already uploaded to a Hugging Face Space; it starts once the account gets free CPU quota. Until then the link is a tunnel that only works while my laptop runs the app ([DEPLOY.md](DEPLOY.md)).
 - **Front view:** knees out, stance and toe angle need it (listed in the app as "can't be judged from a side view").
 - **Later scope from the product thinking:** add-weight verdict per profile, onboarding questions, proportions card.
