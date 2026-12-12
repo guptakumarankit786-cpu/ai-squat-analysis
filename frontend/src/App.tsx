@@ -1,23 +1,66 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
+import { DEMO_JOB_ID, isDemoMode } from './api'
+import { JobPage } from './components/JobPage'
+import { RulesView } from './components/RulesView'
+import { UploadScreen } from './components/UploadScreen'
+import { ErrorBoundary } from './components/ui'
+import { navigate, useHashRoute } from './useHashRoute'
 
-// Phase 0 placeholder: confirms the frontend can reach the backend.
 export default function App() {
-  const [health, setHealth] = useState<string>('checking…')
+  const route = useHashRoute()
 
+  // Demo mode with no route: open the sample result straight away.
   useEffect(() => {
-    fetch('/api/health')
-      .then((r) => r.json())
-      .then((d) => setHealth(JSON.stringify(d)))
-      .catch((e) => setHealth(`backend unreachable: ${e}`))
+    if (isDemoMode && (window.location.hash === '' || window.location.hash === '#')) navigate(`#/job/${DEMO_JOB_ID}`)
   }, [])
 
+  // Move focus to the new page's heading on navigation, for screen-reader and keyboard users.
+  const routeKey = route.name === 'job' ? `job:${route.id}` : route.name
+  useEffect(() => {
+    document.title = route.name === 'rules' ? 'Rules · Squat Check' : route.name === 'job' ? 'Results · Squat Check' : 'Squat Check'
+    document.getElementById('main')?.focus({ preventScroll: true })
+  }, [routeKey, route.name])
+
+  const navCls = (active: boolean) =>
+    `rounded-md px-3 py-1.5 text-sm font-medium ${active ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-200'}`
+
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-8">
-      <div className="max-w-lg w-full rounded-2xl bg-white shadow p-8 space-y-3">
-        <h1 className="text-2xl font-semibold">Squat Check</h1>
-        <p className="text-slate-600">Scaffold is running. Backend health:</p>
-        <pre className="text-sm bg-slate-100 rounded p-3 overflow-x-auto">{health}</pre>
-      </div>
-    </main>
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }} className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:rounded focus:bg-white focus:p-2">
+        Skip to content
+      </a>
+      <header className="border-b border-slate-200 bg-white">
+        <nav aria-label="Main" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
+          <a href="#/" className="text-lg font-bold tracking-tight">
+            Squat Check
+          </a>
+          <div className="flex gap-1">
+            <a href="#/" className={navCls(route.name === 'upload')} aria-current={route.name === 'upload' ? 'page' : undefined}>
+              New analysis
+            </a>
+            <a href="#/rules" className={navCls(route.name === 'rules')} aria-current={route.name === 'rules' ? 'page' : undefined}>
+              Rules
+            </a>
+          </div>
+        </nav>
+      </header>
+      {isDemoMode && (
+        <p className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-950">
+          Demo mode: showing a sample analysis.{' '}
+          <a href={`#/job/${DEMO_JOB_ID}`} className="font-medium underline">
+            Open the sample
+          </a>
+        </p>
+      )}
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 outline-none sm:py-8">
+        <ErrorBoundary key={routeKey}>
+          {route.name === 'job' ? <JobPage jobId={route.id} /> : route.name === 'rules' ? <RulesView /> : (
+            <div className="mx-auto max-w-2xl">
+              <UploadScreen />
+            </div>
+          )}
+        </ErrorBoundary>
+      </main>
+    </div>
   )
 }

@@ -16,10 +16,11 @@ Time box: about 4–6 hours of build time. Times are IST (UTC+5:30) and are reco
 | 9 | 2026-12-12 | 19:13 | 19:16 | 3 | Skill (update) | My decision: widen the D1 depth band from 0.05 to 0.15 (skill v0.1.2), based on the measured model disagreement. Logs updated. |
 | 10 | 2026-12-12 | 19:16 | 19:22 | 6 | CV pipeline (review) | Ran the `code-reviewer` skill on the pipeline: fixed 2 critical and 3 major issues, added 8 unit tests (3 fail on the old code), measured smoothing bias (negligible), re-ran the sample (unchanged). Started `docs/SKILLS_USAGE.md`. |
 | 11 | 2026-12-12 | 19:22 | 19:30 | 8 | Assessment + API | Rule engine, validator, job API; F1 foot-tilt fix; end-to-end API run on the sample; live rule-change rehearsal (0.5 s). Parallel agents: tests (3 bugs found and fixed, 100/100 pass) and frontend (still running). |
+| 12 | 2026-12-12 | 19:30 | 19:35 | 5 | Frontend | Reviewed the frontend agent's work (built in parallel 19:24–19:38); checked it against the real backend in the browser: live progress, results, overlay, re-check after a live rule edit. One wording fix. |
 
 Block numbers follow the order they were logged; rows are in time order.
 
-**Total so far: 2 h 32 min** (Claude Code 1 h 18 min + Claude chat 1 h 14 min)
+**Total so far: 2 h 37 min** (Claude Code 1 h 23 min + Claude chat 1 h 14 min)
 
 ## Phase budget vs actual
 
@@ -29,6 +30,6 @@ Block numbers follow the order they were logged; rows are in time order.
 | 1 Skill | 0:45 | 1:25 (chat 1:14, which also covered product and pitch work, + merge 0:08 + band update 0:03) |
 | 2 CV pipeline | 1:30 | 0:22 (measurements working, checked by eye and by code review + tests) |
 | 3 Assessment | 0:45 | 0:08 (rules engine, validator, API, 100 tests; agents ran in parallel) |
-| 4 Frontend | 1:00 | |
+| 4 Frontend | 1:00 | 0:05 of my time + the agent built it in parallel during Phase 3 (wall-clock overlap, not double-counted) |
 | 5 Verify, deploy, docs | 0:55 | |
 | **Total** | **5:15** | |

@@ -81,3 +81,28 @@ At 19:16 I asked for the available skills to be used to improve the output, and 
 | 3 | Low | B2 gave a verdict even when the bar-path value was marked missing | Now cannot_assess |
 
 - **Result:** 92 new tests. After my fixes the expected-failure markers were removed, so they now guard the fixes. **100/100 tests pass.**
+
+### 4. `react-expert`, `design:ux-copy`, `design:accessibility-review`: Phase 4 frontend (2026-12-12 19:24–19:40, background agent running in parallel)
+- **Asked:** a background agent was given the API contract and real sample data, and built the frontend in `frontend/` only:
+  - upload with two optional questions, live progress and queue position
+  - a video player with the joint, bar-path and midfoot overlay synced to the video
+  - per-rep finding cards with citations and uncertainty; clicking a card jumps to that moment in the video
+  - a page showing the rules (the skill), and a demo mode
+- **`react-expert`:**
+  - Strictly typed components and an error boundary per screen.
+  - Effects are cleaned up: polling stops when you leave the page, fetches are cancelled, and the drawing loop stops.
+  - Lint caught a state update inside an effect, which was fixed.
+- **`design:ux-copy`:** one consistent vocabulary ("meet / don't meet the standard / can't be judged from this video", "Coaching document pp. X"), and error messages that say what happened and what to do next.
+- **`design:accessibility-review`:**
+  - Results are shown as icon plus text, never colour alone.
+  - Visible keyboard focus and buttons at least 44 px tall.
+  - No animation when the user's system asks for reduced motion.
+  - Progress is announced to screen readers.
+- **My verification against the real backend** (the agent only had demo data):
+  - Uploaded the sample through the API and watched live progress in the UI.
+  - Results loaded, and at the bottom of rep 1 the overlay sits on the hip, knee, ankle and foot with the marker on the plate hub.
+  - Edited the B1 rule in the skill and pressed **Re-check with current rules** in the UI: 6 meets became 8 with no video reprocessing. I then restored the rule.
+- **One fix after review:** the progression box labelled the app's own advice as "The coaching document's rule:". It now says "Based on the coaching document's rules:", so a paraphrase can't be mistaken for a quote.
+- **Known limits, noted rather than fixed:**
+  - There are no component tests (no test runner, and no dependencies were added).
+  - The native video controls cover the feet in the overlay while they are visible.

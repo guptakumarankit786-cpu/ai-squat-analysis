@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Demo video (copied from data/dev/common; large binary)
+public/demo/*.mp4
