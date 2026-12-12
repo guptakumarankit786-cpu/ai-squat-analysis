@@ -41,6 +41,7 @@ Browser (React + Vite)
 - **Deploy:** one Docker image (FastAPI serves the built frontend), on Hugging Face Spaces (Docker, free CPU tier with enough RAM for MediaPipe). Fallback: run it locally with `docker run`.
 
 ### Embedded agent
+- **Cost mode (decision D11):** the default is `ASSESSOR=rules`, a free deterministic engine that reads the same skill and fills findings and feedback from the skill's cues. `ASSESSOR=claude` (needs `ANTHROPIC_API_KEY`) turns on the AI agent described below. Both go through the same validator, and the UI shows which mode produced the report.
 - **Model:** `claude-opus-5-5` with structured output via `client.messages.parse()` and a Pydantic `Findings` schema, adaptive thinking at effort `medium`, and server-side refusal fallbacks enabled.
 - **Input:** `SKILL.md` and `rules.yaml` (the skill), plus `measurements.json` (per-rep evidence with frame numbers, timestamps, values and confidence).
 - **Output:** per-rep findings and an overall summary.

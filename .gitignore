@@ -32,3 +32,7 @@ Thumbs.db
 .vscode/
 .idea/
 .claude/settings.local.json
+
+# Local sample videos and job data
+samples/
+data/
