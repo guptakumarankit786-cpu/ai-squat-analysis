@@ -71,14 +71,18 @@ def analyse(src: Path, job_dir: Path, skill: dict, progress: Progress = lambda s
     job_dir.mkdir(parents=True, exist_ok=True)
     progress("checking", 0.02)
     info_in = probe(src)
-    if info_in.duration_s > MAX_DURATION_S + 0.5:
+    # WebM / variable-frame-rate files often report 0 frames to OpenCV, so only trust the
+    # source duration when it's known; otherwise check after normalising (found in code review).
+    if info_in.frames > 0 and info_in.fps > 0 and info_in.duration_s > MAX_DURATION_S + 0.5:
         raise PipelineError(f"This video is {info_in.duration_s:.0f} s long. Please trim it to {MAX_DURATION_S} s or less.")
-    if info_in.duration_s < 1.0:
-        raise PipelineError("This video is too short to contain a squat.")
 
     progress("normalising", 0.05)
     out_video = job_dir / "video.mp4"
     info = normalise(src, out_video)
+    if info.duration_s > MAX_DURATION_S + 0.5:
+        raise PipelineError(f"This video is {info.duration_s:.0f} s long. Please trim it to {MAX_DURATION_S} s or less.")
+    if info.duration_s < 1.0:
+        raise PipelineError("This video is too short to contain a squat.")
 
     progress("finding the lifter", 0.10)
     floor = float(skill["confidence_floor"]["value"])

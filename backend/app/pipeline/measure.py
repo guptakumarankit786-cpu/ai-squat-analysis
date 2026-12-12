@@ -46,14 +46,23 @@ def body_scales(tr: dict) -> dict:
 
 
 def facing_sign(tr: dict) -> int:
+    """+1 facing right, -1 facing left, 0 unknown (feet never located -> direction-based values become missing).
+
+    Previously NaN silently became -1 (found in code review).
+    """
     d = tr["toe"]["x"] - tr["heel"]["x"]
-    return 1 if np.nanmedian(d) >= 0 else -1
+    if not np.isfinite(d).any():
+        return 0
+    med = float(np.nanmedian(d))
+    return 1 if med > 0 else (-1 if med < 0 else 0)
 
 
 def measure_rep(rep: dict, tr: dict, bar: dict, scales: dict, facing: int, fps: float, skill: dict) -> dict:
     b, s, e = rep["bottom_frame"], rep["start_frame"], rep["end_frame"]
     fem, foot, torso = scales["femur_px"], scales["foot_px"], scales["torso_px"]
     out: dict[str, dict] = {}
+    if facing == 0:
+        facing = float("nan")  # every direction-dependent value becomes NaN -> reported as missing
 
     # D1 depth: hip vs knee vertical at the bottom (positive = hip below knee)
     hx, hy, hs = _pt(tr, "hip", b); kx, ky, ks = _pt(tr, "knee", b)
@@ -71,10 +80,16 @@ def measure_rep(rep: dict, tr: dict, bar: dict, scales: dict, facing: int, fps: 
     out["B1"] = _m("bar_minus_midfoot_horizontal", facing * (bar_x[b] - mx) / foot, "foot_lengths",
                    _prov(str(bar_st[b]), ms), b, fps, inputs={"bar": str(bar_st[b]), "midfoot": ms},
                    note="Positive = bar forward of midfoot (toward the toes). At the bottom frame.")
-    offs = [(abs(facing * (bar_x[f] - midfoot(f)[0]) / foot), f) for f in range(s, e + 1) if np.isfinite(bar_x[f])]
+    # Max offset over the rep. Only frames where BOTH bar and midfoot are finite count: a NaN in a
+    # tuple makes max() return an arbitrary element (found in code review).
+    offs = []
+    for f in range(s, e + 1):
+        m_x, m_st = midfoot(f)
+        if np.isfinite(bar_x[f]) and np.isfinite(m_x):
+            offs.append((abs(facing * (bar_x[f] - m_x) / foot), f, _prov(str(bar_st[f]), m_st)))
     if offs:
-        v, f = max(offs)
-        out["B1"]["max_over_rep"] = {"value": round(float(v), 3), "frame": int(f), "time_s": round(f / fps, 3)}
+        v, f, p = max(offs, key=lambda o: o[0])
+        out["B1"]["max_over_rep"] = {"value": round(float(v), 3), "frame": int(f), "time_s": round(f / fps, 3), "provenance": p}
 
     seg = slice(s, e + 1)
     bx = bar_x[seg]

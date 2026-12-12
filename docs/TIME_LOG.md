@@ -14,10 +14,11 @@ Time box: about 4–6 hours of build time. Times are IST (UTC+5:30) and are reco
 | 7 | 2026-12-12 | 18:49 | 18:57 | 8 | Skill (merge) | Compared the chat output with the repo and reported gaps, conflicts and merge order. Checked all 35 citations against the PDF. After approval: merged the skill as v0.1.1 (removed an invented number), merged inputs and decisions (corrected 3 errors), updated the plan. |
 | 8 | 2026-12-12 | 18:57 | 19:13 | 16 | CV pipeline | Built the measurement pipeline: ffmpeg normalise, MediaPipe Tasks pose (heavy), plate tracking, rep detection, 10 per-rep measurements with observed/estimated provenance, evidence images. Checked by eye on the common sample and fixed 3 bugs (bar locked onto background circles; plate-hidden points marked observed; noise counted as reps). Tested a feet-cropped video. Compared heavy vs full pose models (speed and depth disagreement). |
 | 9 | 2026-12-12 | 19:13 | 19:16 | 3 | Skill (update) | My decision: widen the D1 depth band from 0.05 to 0.15 (skill v0.1.2), based on the measured model disagreement. Logs updated. |
+| 10 | 2026-12-12 | 19:16 | 19:22 | 6 | CV pipeline (review) | Ran the `code-reviewer` skill on the pipeline: fixed 2 critical and 3 major issues, added 8 unit tests (3 fail on the old code), measured smoothing bias (negligible), re-ran the sample (unchanged). Started `docs/SKILLS_USAGE.md`. |
 
 Block numbers follow the order they were logged; rows are in time order.
 
-**Total so far: 2 h 18 min** (Claude Code 1 h 4 min + Claude chat 1 h 14 min)
+**Total so far: 2 h 24 min** (Claude Code 1 h 10 min + Claude chat 1 h 14 min)
 
 ## Phase budget vs actual
 
@@ -25,7 +26,7 @@ Block numbers follow the order they were logged; rows are in time order.
 |---|---|---|
 | 0 Setup, understanding & planning | 0:20 | 0:37 (over by 17 min: tool and network issues) |
 | 1 Skill | 0:45 | 1:25 (chat 1:14, which also covered product and pitch work, + merge 0:08 + band update 0:03) |
-| 2 CV pipeline | 1:30 | 0:16 (measurements working and checked; well under budget) |
+| 2 CV pipeline | 1:30 | 0:22 (measurements working, checked by eye and by code review + tests) |
 | 3 Assessment | 0:45 | |
 | 4 Frontend | 1:00 | |
 | 5 Verify, deploy, docs | 0:55 | |

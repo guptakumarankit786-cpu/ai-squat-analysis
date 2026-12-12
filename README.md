@@ -24,6 +24,8 @@ backend/.venv/Scripts/python -m pip install -r backend/requirements-dev.txt
 curl -L -o backend/models/pose_landmarker_heavy.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task
 # analyse a video from the command line (writes measurements + evidence images)
 backend/.venv/Scripts/python -m backend.scripts.analyze <video.mp4> data/dev/<name>
+# unit tests
+backend/.venv/Scripts/python -m pytest backend/tests -q
 ```
 
 ## Build records
@@ -32,3 +34,4 @@ backend/.venv/Scripts/python -m backend.scripts.analyze <video.mp4> data/dev/<na
 - [Time log](docs/TIME_LOG.md): actual time per phase vs budget
 - [AI usage](docs/AI_USAGE.md): my prompts, what was delegated, what was verified, mistakes caught
 - [Decision log](docs/DECISIONS.md): key choices and why
+- [Skills usage](docs/SKILLS_USAGE.md): which Claude Code skills were used, what they found, what changed

@@ -15,6 +15,7 @@ from scipy.signal import savgol_filter
 TRACKED, ESTIMATED, PROXY, MISSING = "tracked", "estimated", "proxy", "missing"
 MIN_DETECTION_FRACTION = 0.5
 MAX_INTERP_GAP = 6
+REACQUIRE_AFTER = 15  # frames without a plate before re-searching near the shoulder
 
 
 class BarTracker:
@@ -23,8 +24,14 @@ class BarTracker:
         self._last: tuple[float, float] | None = None
         self._torso_hist: list[float] = []
         self._radii: list[float] = []
+        self._misses = 0
 
     def process(self, gray: np.ndarray, pose_pts: dict | None, side: str | None) -> None:
+        before = len(self.raw)
+        self._process(gray, pose_pts, side)
+        self._misses = self._misses + 1 if self.raw[before] is None else 0
+
+    def _process(self, gray: np.ndarray, pose_pts: dict | None, side: str | None) -> None:
         if pose_pts is None:
             self.raw.append(None)
             return
@@ -43,6 +50,10 @@ class BarTracker:
         self._torso_hist.append(torso)
         torso = float(np.median(self._torso_hist[-30:]))
 
+        # After ~0.5 s without the plate, forget the last position and re-acquire near the shoulder;
+        # otherwise the tracker could never recover (found in code review).
+        if self._misses >= REACQUIRE_AFTER:
+            self._last = None
         cx, cy = (self._last if self._last else (sh[0], sh[1]))
         half = int(1.2 * torso)
         h, w = gray.shape
