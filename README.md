@@ -15,10 +15,9 @@ frontend/   Upload → processing → annotated video → findings UI
 docs/       Build note, AI-usage log, verification evidence
 ```
 
-## Build log
+## Build records
 
-| Item | Notes |
-|---|---|
-| Time spent | _tracking_ |
-| Cost per video | _tbd_ |
-| AI mistakes caught | _tbd_ |
+- [Build plan](docs/PLAN.md)
+- [Time log](docs/TIME_LOG.md): actual time per phase vs budget
+- [AI usage](docs/AI_USAGE.md): my prompts, what was delegated, what was verified, mistakes caught
+- [Decision log](docs/DECISIONS.md): key choices and why
