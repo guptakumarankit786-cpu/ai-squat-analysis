@@ -1,18 +1,18 @@
 {
   "assessor": "rules",
-  "generated_at": "2026-12-12T13:54:57+00:00",
+  "generated_at": "2026-12-12T14:05:01+00:00",
   "skill_version": "0.1.3",
   "skill_sha256": "743fd495f31c",
-  "measured_with_skill": "0.1.2",
+  "measured_with_skill": "0.1.3",
   "user_inputs": {
-    "plates_kg": null,
-    "bar_position": null
+    "plates_kg": 40.0,
+    "bar_position": "low"
   },
   "summary": {
-    "headline": "2 reps analysed: 4 meet, 6 don't meet, 10 can't be judged from this video.",
+    "headline": "2 reps analysed: 6 meet, 4 don't meet, 10 can't be judged from this video.",
     "counts": {
-      "meets": 4,
-      "does_not_meet": 6,
+      "meets": 6,
+      "does_not_meet": 4,
       "cannot_assess": 10
     },
     "reps": 2
@@ -118,7 +118,6 @@
             "level": "medium",
             "reasons": [
               "The pass/fail number is an app assumption; the document gives no number for this.",
-              "Lower confidence when the load is unknown (light-load nuance, p.8)",
               "Within the plate-tracking error (about 0.2 foot lengths) of the tolerance, so the verdict could flip."
             ]
           }
@@ -257,14 +256,16 @@
             24
           ],
           "source_quote_short": "Your feet are flat on the floor",
-          "result": "does_not_meet",
+          "result": "meets",
           "frame": 59,
           "time_s": 1.967,
           "measurement": {
             "name": "heel_rise",
-            "value": 0.094,
+            "value": 0.003,
             "unit": "foot_lengths",
-            "provenance": "observed"
+            "provenance": "observed",
+            "raw_heel_rise": 0.094,
+            "note": "Heel rise from standing, minus any toe-point sink (foot-tilt artefact)."
           },
           "threshold": {
             "text": "heel rises less than 0.08 foot lengths",
@@ -272,18 +273,12 @@
             "unit": "foot_lengths",
             "origin": "app_assumption"
           },
-          "explanation": "The heel lifted 0.09 foot lengths during the rep.",
-          "feedback": {
-            "cue": "Keep your weight over the whole foot; drive the hips up, not forward, so it doesn't shift to the toes.",
-            "cue_pages": [
-              22
-            ]
-          },
+          "explanation": "The heel stayed down (largest rise 0.00 foot lengths).",
+          "feedback": null,
           "uncertainty": {
-            "level": "medium",
+            "level": "low",
             "reasons": [
-              "The pass/fail number is an app assumption; the document gives no number for this.",
-              "Close to the limit."
+              "The pass/fail number is an app assumption; the document gives no number for this."
             ]
           }
         },
@@ -542,7 +537,6 @@
             "level": "medium",
             "reasons": [
               "The pass/fail number is an app assumption; the document gives no number for this.",
-              "Lower confidence when the load is unknown (light-load nuance, p.8)",
               "Within the plate-tracking error (about 0.2 foot lengths) of the tolerance, so the verdict could flip."
             ]
           }
@@ -681,14 +675,16 @@
             24
           ],
           "source_quote_short": "Your feet are flat on the floor",
-          "result": "does_not_meet",
+          "result": "meets",
           "frame": 182,
           "time_s": 6.067,
           "measurement": {
             "name": "heel_rise",
-            "value": 0.101,
+            "value": 0.023,
             "unit": "foot_lengths",
-            "provenance": "observed"
+            "provenance": "observed",
+            "raw_heel_rise": 0.101,
+            "note": "Heel rise from standing, minus any toe-point sink (foot-tilt artefact)."
           },
           "threshold": {
             "text": "heel rises less than 0.08 foot lengths",
@@ -696,13 +692,8 @@
             "unit": "foot_lengths",
             "origin": "app_assumption"
           },
-          "explanation": "The heel lifted 0.10 foot lengths during the rep.",
-          "feedback": {
-            "cue": "Keep your weight over the whole foot; drive the hips up, not forward, so it doesn't shift to the toes.",
-            "cue_pages": [
-              22
-            ]
-          },
+          "explanation": "The heel stayed down (largest rise 0.02 foot lengths).",
+          "feedback": null,
           "uncertainty": {
             "level": "low",
             "reasons": [
