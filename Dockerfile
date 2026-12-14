@@ -41,7 +41,10 @@ WORKDIR /home/user/app
 
 # Python deps first (best layer caching). Installed system-wide as root; no dev/test deps.
 COPY backend/requirements.txt backend/requirements.txt
-RUN pip install -r backend/requirements.txt
+# shortcut: MediaPipe 0.10.35 has no ARM (aarch64) build, so ARM hosts (Oracle Always Free) use 0.10.18,
+# which has the same PoseLandmarker task; re-check the common sample when changing this.
+RUN if [ "$(uname -m)" = "aarch64" ]; then sed -i 's/^mediapipe==.*/mediapipe==0.10.18/' backend/requirements.txt; fi \
+ && pip install -r backend/requirements.txt
 
 # MediaPipe pose models are not in git: fetch them at build time (free, Google model storage).
 RUN mkdir -p backend/models \
