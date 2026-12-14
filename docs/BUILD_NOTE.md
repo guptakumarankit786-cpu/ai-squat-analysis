@@ -5,7 +5,7 @@ A consumer web app. Upload a side-view barbell squat video and get per-rep feedb
 - **Findings:** each rep is checked against a 35-page coaching document. Every finding cites the document's pages.
 - **Honesty:** when the video can't show something, the app says "can't be judged" rather than guessing.
 
-**Live app:** https://egg-matters-tenant-compatibility.trycloudflare.com (free tunnel to my laptop, D36).
+**Live app:** https://comfort-satisfaction-pencil-reported.trycloudflare.com (free tunnel to my laptop, D36).
 
 Supporting records:
 - [Time log](TIME_LOG.md)

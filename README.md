@@ -5,7 +5,7 @@ Upload a side-view video of a barbell squat set and get:
 - per-rep findings checked against a 35-page coaching document, each one citing its pages
 - a plain "can't be judged from this video" wherever the footage can't show something, instead of a guess
 
-**Live app:** https://egg-matters-tenant-compatibility.trycloudflare.com
+**Live app:** https://comfort-satisfaction-pencil-reported.trycloudflare.com
 (a free tunnel to the app running on my laptop; see [Deploy](docs/DEPLOY.md). If the link has changed, I'll send the current one.)
 
 ## Submission

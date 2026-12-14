@@ -105,7 +105,7 @@ Used because the new Hugging Face account had a free CPU quota of 0 (D36).
    ```powershell
    & "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --no-autoupdate --url http://127.0.0.1:8000
    ```
-The link works only while the laptop is awake and both commands are running, and it changes every time the tunnel restarts. Start it shortly before the review and keep the laptop plugged in. The upload size limit and the queue limit (5 jobs) still apply.
+The link works only while the laptop is awake and both commands are running, and it changes every time the tunnel restarts. Cloudflare can also delete a quick tunnel on its side: on 2026-12-14 the first link stopped with "Tunnel not found" while the laptop and app were fine, and only a new tunnel (new link) fixed it. Start it shortly before the review and keep the laptop plugged in. The upload size limit and the queue limit (5 jobs) still apply.
 
 ## Free-tier constraints
 
