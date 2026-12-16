@@ -90,7 +90,7 @@ Full tables and images: [EVIDENCE.md](EVIDENCE.md).
 
 - **Main tools:** Claude Code (Opus 5.5) for the build, plus a Claude chat session on a phone for the skill draft.
 - **Parallel agents** wrote the frontend and the 92 rule tests, and did the Docker image, the security review and the market check. Each owned separate files, and I verified their output myself against the real backend.
-- **23 mistakes caught** are logged with how each was found ([AI_USAGE.md](AI_USAGE.md)). The ones that would have reached users:
+- **25 mistakes caught** are logged with how each was found ([AI_USAGE.md](AI_USAGE.md)). The ones that would have reached users:
   - A false "heels rising" on the sample, in two different forms (found by checking raw points, then by the mirror test).
   - Confident wrong verdicts on bad footage (found by the difficult videos).
   - A validator that would crash on a bad AI report (found by the test agent).
@@ -109,6 +109,6 @@ Full tables and images: [EVIDENCE.md](EVIDENCE.md).
 
 - **Claude assessor adapter:** designed (D8) but not built, keeping running cost at $0 (D11). The skill and the validator are ready for it.
 - **More real lifters:** one second lifter so far ([EVIDENCE.md](EVIDENCE.md)). Next: 20+ reps labelled by a coach to tune the app-assumption thresholds, a plausibility check on the knee point, unrack/re-rack rejection, and camera level from scene lines instead of the shoe.
-- **Permanent hosting:** the Docker image is verified and already uploaded to a Hugging Face Space; it starts once the account gets free CPU quota. Until then the link is a tunnel that only works while my laptop runs the app ([DEPLOY.md](DEPLOY.md)).
+- **Permanent hosting:** the Docker image is verified and already uploaded to a Hugging Face Space; it starts once the account gets free CPU quota. An Oracle Always Free ARM setup is ready too (`deploy/oracle-cloud-init.sh`), waiting for free capacity (D39). Until then the link is a tunnel that only works while my laptop runs the app ([DEPLOY.md](DEPLOY.md)).
 - **Front view:** knees out, stance and toe angle need it (listed in the app as "can't be judged from a side view").
 - **Later scope from the product thinking:** add-weight verdict per profile, onboarding questions, proportions card.

@@ -23,6 +23,17 @@ Time box: about 4–6 hours of build time. Times are IST (UTC+5:30) and are reco
 
 Block numbers follow the order they were logged; rows are in time order.
 
+**After submission (hosting upkeep only, not build time):**
+
+| # | Date | Start (IST) | End (IST) | Min | What |
+|---|---|---|---|---|---|
+| 16 | 2026-12-12 | 22:20 | 22:35 | 15 | Questions on background tasks and cost; drafted support emails (not sent). |
+| 17 | 2026-12-13 | 06:18 | 06:30 | 12 | Laptop power settings so the link survives a locked screen and closed lid. |
+| 18 | 2026-12-14 | 11:17 | 12:55 | 98 | Cloudflare had deleted the first tunnel: new link. Oracle Always Free try: ARM Docker build (D39), start-up script, network created; the free ARM server was never available (40 automatic tries to 17:30). |
+| 19 | 2026-12-16 | 21:05 | 21:15 | 10 | Chat session restart had stopped the app and tunnel: restarted, new link, docs updated. Decided to keep the laptop link for the review (D39). |
+
+Upkeep total: 2 h 15 min.
+
 **Total so far: 5 h 18 min** (Claude Code 4 h 4 min + Claude chat 1 h 14 min)
 
 ## Phase budget vs actual

@@ -43,6 +43,12 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 23 | 22:00 | A YouTube link to a second lifter's side-view squat | Downloaded, analysed, checked by eye and by measurement (EVIDENCE.md, "Second real lifter") |
 | 24 | 22:03 | "Also continue with 1,3 and 4" | README as the submission page, BUILD_NOTE updates, `docs/PITCH_AND_DEMO.md`, final check |
 | 25 | 22:25 | **Decision:** "Lets do repo public" | Checked the full git history first (no secrets, no videos/PDF/models, commits use the GitHub no-reply email), then made the repo public (D38) |
+| 26 | 12-12 22:23 | "what is one subagent and 2 background task are?", "SO I should now turf off the laptop ?", "and these running cost us a token ?" | Explained: the app and tunnel are local programs (no tokens); the laptop must stay on for the link |
+| 27 | 12-12 22:27 | "now i want you to give me the links and other files that need to be share ? ALso draft a mail" (+ two edits: ask to share with the organisation; "tell them it was a ui issue") | Listed the deliverables and drafted the support email; you send it |
+| 28 | 12-13 06:18 | "I can put in sleep ? or lock win+L ?", "I should not close the display ?" | Checked the power settings with you: lock is fine, sleep stops the link |
+| 29 | 12-14 11:17 | "The site is live ?", then "I have shared old link, and we need that link only" | The first link had been deleted by Cloudflare and can't be recovered; made a new one |
+| 30 | 12-14 11:40 | **Decision:** "yes go ahead" (free Oracle server, network with ports 80 and 22, start-up script) | You signed in and entered the MFA code; I set up the network with the OCI CLI and ran an automatic retry for the server (never got capacity) |
+| 31 | 12-16 21:10 | **Decision:** "Keep laptop link" (over about $1 of AWS until the review) | Restarted the app and tunnel, updated the link in README and BUILD_NOTE (D39) |
 
 ## 2. Delegated to AI
 
@@ -98,6 +104,8 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 21 | **Deployed before checking the host's quota.** I uploaded to Hugging Face before checking the new account could run a free CPU Space (limit 0). Nothing was lost, but it cost a round trip with you. | The Space's runtime error after upload | Fallback tunnel; the Space stays uploaded for a retry |
 | 22 | **My first diagnosis of the second lifter was incomplete.** I said the foot points were misplaced; the overlay image showed the pose knee was also about 65 px off, still marked confident. | Drawing the overlay at the bottom of a rep instead of reasoning from numbers | EVIDENCE.md states the knee problem and that no guard checks the knee directly |
 | 23 | **An unverified claim in the demo script.** I wrote that a broken rules file is reported by the validator on the results page. It isn't: a JSON typo makes the re-check fail with an error and the old results stay. | Reading `skill.py`, the reassess endpoint and the UI's error path before committing | Corrected the script to what the code does |
+| 24 | **I tried to type into Oracle's browser terminal (Cloud Shell) by simulated keys.** Symbols didn't arrive, so commands came out broken. | The garbled commands on screen | Switched to the OCI command-line tool on the laptop with a browser sign-in |
+| 25 | **I ran the app and tunnel as programs tied to this chat session.** When the session restarted, both stopped and the public link died without warning. | A routine check found the link down | Restarted them and updated the docs. The link still changes whenever the session or laptop restarts; noted in D39 |
 
 _(More to come during the build. The most important ones will be bad landmark placement, wrong rep counts, or unsupported thresholds slipping into findings.)_
 
