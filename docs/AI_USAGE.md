@@ -50,6 +50,7 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 30 | 12-14 11:40 | **Decision:** "yes go ahead" (free Oracle server, network with ports 80 and 22, start-up script) | You signed in and entered the MFA code; I set up the network with the OCI CLI and ran an automatic retry for the server (never got capacity) |
 | 31 | 12-16 21:10 | **Decision:** "Keep laptop link" (over about $1 of AWS until the review) | Restarted the app and tunnel, updated the link in README and BUILD_NOTE (D39) |
 | 32 | 12-22 about 12:52 | "Open the tool!", "Also I have a vercel account, should i add that ?", "Lets add this on vercel ? will this wrok ?", then **Decision:** "Yes, set it up" | Opened the app locally and found the tunnel link down. Explained that uploads can't run on Vercel but the stored sample can; built, tested and published the sample demo (D40) |
+| 33 | 12-22 about 13:28 | **Decision:** "Commit and push", then "Start both" (app and a new public link) | Pushed the demo. The app was already running, so started only a new tunnel, independent of the chat session; sent a test upload through the public link and updated the link in README and BUILD_NOTE |
 
 ## 2. Delegated to AI
 

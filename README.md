@@ -8,8 +8,8 @@ Upload a side-view video of a barbell squat set and get:
 **Sample demo (always on):** https://squat-check-demo.vercel.app
 (a stored analysis of the common sample video plus the Rules tab, hosted on Vercel; no uploads)
 
-**Live app, with uploads:** https://known-chart-annex-activity.trycloudflare.com
-(a free tunnel to the app running on my laptop; see [Deploy](docs/DEPLOY.md). It works only while the laptop is running it, and is offline as of 2026-12-22. I'll send the current link.)
+**Live app, with uploads:** https://therefore-knight-deutsch-embassy.trycloudflare.com
+(a free tunnel to the app running on my laptop; see [Deploy](docs/DEPLOY.md). It works only while the laptop is running it. If it doesn't open, use the sample demo above and I'll send the current link.)
 
 ## Submission
 
