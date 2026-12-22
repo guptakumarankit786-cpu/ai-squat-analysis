@@ -107,6 +107,22 @@ Used because the new Hugging Face account had a free CPU quota of 0 (D36).
    ```
 The link works only while the laptop is awake and both commands are running, and it changes every time the tunnel restarts. Cloudflare can also delete a quick tunnel on its side: on 2026-12-14 the first link stopped with "Tunnel not found" while the laptop and app were fine, and only a new tunnel (new link) fixed it. Start it shortly before the review and keep the laptop plugged in. The upload size limit and the queue limit (5 jobs) still apply.
 
+## Sample demo on Vercel (free, always on)
+
+https://squat-check-demo.vercel.app is a static build of the frontend: one stored analysis and the Rules tab. It has no backend, so it
+can't analyse new videos. Vercel doesn't suit the analysis itself: function requests are limited to about 4.5 MB, and
+a job takes 1.5-3 minutes and keeps its queue and files on one machine.
+
+```bash
+cd frontend && npm run build:demo     # writes frontend/dist-demo
+npx vercel login                      # once
+npx vercel link --cwd dist-demo --project squat-check-demo   # after every build, which empties the folder
+npx vercel deploy dist-demo --prod
+```
+
+- `public/demo/video.mp4` is not in git. Without it the build still succeeds, but the demo has no video.
+- If the rules change, refresh `public/demo/skill.json` (the response of `/api/skill`) and `report.json` first.
+
 ## Free-tier constraints
 
 - **CPU speed**: CPU basic is 2 vCPU and 16 GB RAM, shared and with no GPU. Pose estimation runs on every frame, so it is the slow part.

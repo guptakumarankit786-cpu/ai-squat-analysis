@@ -5,14 +5,17 @@ Upload a side-view video of a barbell squat set and get:
 - per-rep findings checked against a 35-page coaching document, each one citing its pages
 - a plain "can't be judged from this video" wherever the footage can't show something, instead of a guess
 
-**Live app:** https://known-chart-annex-activity.trycloudflare.com
-(a free tunnel to the app running on my laptop; see [Deploy](docs/DEPLOY.md). If the link has changed, I'll send the current one.)
+**Sample demo (always on):** https://squat-check-demo.vercel.app
+(a stored analysis of the common sample video plus the Rules tab, hosted on Vercel; no uploads)
+
+**Live app, with uploads:** https://known-chart-annex-activity.trycloudflare.com
+(a free tunnel to the app running on my laptop; see [Deploy](docs/DEPLOY.md). It works only while the laptop is running it, and is offline as of 2026-12-22. I'll send the current link.)
 
 ## Submission
 
 | Item | Where |
 |---|---|
-| App link | above |
+| App links | above |
 | Repo | https://github.com/guptakumarankit786-cpu/ai-squat-analysis (public) |
 | Skill (the coaching document as a reusable, inspectable skill) | [`skill/squat-standard/`](skill/squat-standard/): `SKILL.md` + `criteria.json`, every rule with page numbers |
 | Build note: architecture, time, costs, trade-offs | [docs/BUILD_NOTE.md](docs/BUILD_NOTE.md) |

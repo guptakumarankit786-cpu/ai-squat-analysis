@@ -1,10 +1,26 @@
 import { useEffect } from 'react'
-import { DEMO_JOB_ID, isDemoMode } from './api'
+import { DEMO_JOB_ID, isDemoMode, isDemoOnly } from './api'
 import { JobPage } from './components/JobPage'
 import { RulesView } from './components/RulesView'
 import { UploadScreen } from './components/UploadScreen'
 import { ErrorBoundary } from './components/ui'
 import { navigate, useHashRoute } from './useHashRoute'
+
+/** Replaces the upload form on the static demo site, which has no analysis server. */
+function DemoOnlyNotice() {
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">This site shows a sample analysis</h1>
+      <p className="text-slate-600">
+        The result here was produced by the full app from a real side-view squat video and saved. Analysing a new video
+        needs the full app's server, so uploads are not available on this site.
+      </p>
+      <a href={`#/job/${DEMO_JOB_ID}`} className="inline-block rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800">
+        Open the sample
+      </a>
+    </div>
+  )
+}
 
 export default function App() {
   const route = useHashRoute()
@@ -36,7 +52,7 @@ export default function App() {
           </a>
           <div className="flex gap-1">
             <a href="#/" className={navCls(route.name === 'upload')} aria-current={route.name === 'upload' ? 'page' : undefined}>
-              New analysis
+              {isDemoOnly ? 'About this demo' : 'New analysis'}
             </a>
             <a href="#/rules" className={navCls(route.name === 'rules')} aria-current={route.name === 'rules' ? 'page' : undefined}>
               Rules
@@ -46,7 +62,9 @@ export default function App() {
       </header>
       {isDemoMode && (
         <p className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-950">
-          Demo mode: showing a sample analysis.{' '}
+          {isDemoOnly
+            ? 'Sample demo: a stored analysis of one video. Uploads are not available on this site.'
+            : 'Demo mode: showing a sample analysis.'}{' '}
           <a href={`#/job/${DEMO_JOB_ID}`} className="font-medium underline">
             Open the sample
           </a>
@@ -56,7 +74,7 @@ export default function App() {
         <ErrorBoundary key={routeKey}>
           {route.name === 'job' ? <JobPage jobId={route.id} /> : route.name === 'rules' ? <RulesView /> : (
             <div className="mx-auto max-w-2xl">
-              <UploadScreen />
+              {isDemoOnly ? <DemoOnlyNotice /> : <UploadScreen />}
             </div>
           )}
         </ErrorBoundary>

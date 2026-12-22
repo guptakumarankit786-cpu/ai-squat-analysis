@@ -5,7 +5,8 @@ A consumer web app. Upload a side-view barbell squat video and get per-rep feedb
 - **Findings:** each rep is checked against a 35-page coaching document. Every finding cites the document's pages.
 - **Honesty:** when the video can't show something, the app says "can't be judged" rather than guessing.
 
-**Live app:** https://known-chart-annex-activity.trycloudflare.com (free tunnel to my laptop, D36).
+**Live app:** https://known-chart-annex-activity.trycloudflare.com (free tunnel to my laptop, D36; offline as of 2026-12-22).
+**Sample demo, always on:** https://squat-check-demo.vercel.app (stored result, no uploads, D40).
 
 Supporting records:
 - [Time log](TIME_LOG.md)

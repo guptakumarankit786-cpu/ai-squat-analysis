@@ -49,6 +49,7 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 29 | 12-14 11:17 | "The site is live ?", then "I have shared old link, and we need that link only" | The first link had been deleted by Cloudflare and can't be recovered; made a new one |
 | 30 | 12-14 11:40 | **Decision:** "yes go ahead" (free Oracle server, network with ports 80 and 22, start-up script) | You signed in and entered the MFA code; I set up the network with the OCI CLI and ran an automatic retry for the server (never got capacity) |
 | 31 | 12-16 21:10 | **Decision:** "Keep laptop link" (over about $1 of AWS until the review) | Restarted the app and tunnel, updated the link in README and BUILD_NOTE (D39) |
+| 32 | 12-22 about 12:52 | "Open the tool!", "Also I have a vercel account, should i add that ?", "Lets add this on vercel ? will this wrok ?", then **Decision:** "Yes, set it up" | Opened the app locally and found the tunnel link down. Explained that uploads can't run on Vercel but the stored sample can; built, tested and published the sample demo (D40) |
 
 ## 2. Delegated to AI
 
@@ -106,6 +107,7 @@ This file records **my inputs** (prompts and decisions), **what I delegated**, *
 | 23 | **An unverified claim in the demo script.** I wrote that a broken rules file is reported by the validator on the results page. It isn't: a JSON typo makes the re-check fail with an error and the old results stay. | Reading `skill.py`, the reassess endpoint and the UI's error path before committing | Corrected the script to what the code does |
 | 24 | **I tried to type into Oracle's browser terminal (Cloud Shell) by simulated keys.** Symbols didn't arrive, so commands came out broken. | The garbled commands on screen | Switched to the OCI command-line tool on the laptop with a browser sign-in |
 | 25 | **I ran the app and tunnel as programs tied to this chat session.** When the session restarted, both stopped and the public link died without warning. | A routine check found the link down | Restarted them and updated the docs. The link still changes whenever the session or laptop restarts; noted in D39 |
+| 26 | **The demo's rules file was out of date.** `public/demo/skill.json` was still skill v0.1.3 while the stored report used v0.1.4, so the public demo would have shown old rules. | Read the version on the Rules page while testing the demo build, before publishing | Regenerated it from the current skill; checked that the published file matches |
 
 _(More to come during the build. The most important ones will be bad landmark placement, wrong rep counts, or unsupported thresholds slipping into findings.)_
 

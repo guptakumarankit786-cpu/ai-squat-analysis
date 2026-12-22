@@ -2,7 +2,9 @@ import type { Frames, JobStatus, Report, SkillResponse, UserInputs } from './typ
 
 /** `?demo=1` serves a stored sample from /demo/ so the UI works without the backend. */
 export const DEMO_JOB_ID = 'demo'
-export const isDemoMode = new URLSearchParams(window.location.search).get('demo') === '1'
+/** Static build with no backend (`npm run build:demo`, hosted on Vercel): always the sample, no uploads. */
+export const isDemoOnly = import.meta.env.MODE === 'demo'
+export const isDemoMode = isDemoOnly || new URLSearchParams(window.location.search).get('demo') === '1'
 const isDemoJob = (id: string) => isDemoMode && id === DEMO_JOB_ID
 
 export class ApiError extends Error {
